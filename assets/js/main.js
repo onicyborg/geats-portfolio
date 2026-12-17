@@ -27,13 +27,12 @@ const LAYER_TECH = {
 };
 $('#anatomy-panel').innerHTML = STORY.map((id, i) => `
   <article class="layer-card" data-layer="${id}">
-    <p class="layer-index mono"><span>${copy('anatomy.layer')} ${pad(i + 1)} / 06</span><span class="layer-name">${copy(`layer.${id}.name`)}</span></p>
+    <p class="layer-index mono"><span>${pad(i + 1)} / 06 · ${copy(`part.${id}`)}</span><span class="layer-name">${copy(`layer.${id}.name`)}</span></p>
     ${copy(`layer.${id}.title`, 'h3')}
     ${copy(`layer.${id}.desc`, 'p')}
     <ul class="chips">${tech(LAYER_TECH[id])}</ul>
   </article>`).join('');
-$('#anatomy-ticks').innerHTML = STORY.map((id, i) => `<li data-layer="${id}"><span class="tick-num">${pad(i + 1)}</span>${copy(`layer.${id}.name`)}</li>`).join('');
-$('#callouts').innerHTML = LAYER_IDS.map(id => `<div class="callout" data-layer="${id}"><span class="callout-line"></span><span class="callout-label mono"><b>${pad(STORY.indexOf(id) + 1)}</b>${copy(`layer.${id}.name`)}</span></div>`).join('');
+$('#callouts').innerHTML = LAYER_IDS.map(id => `<div class="callout" data-layer="${id}"><span class="callout-line"></span><span class="callout-label mono"><b>${pad(STORY.indexOf(id) + 1)}</b>${copy(`part.${id}`)}<i>${copy(`layer.${id}.name`)}</i></span></div>`).join('');
 
 const skills = [
   ['skills.core', ['NestJS', 'Laravel (PHP)', 'Express', 'Go (Gin)', 'Node.js', 'REST API', 'WebSocket', 'Redis']],
@@ -228,8 +227,8 @@ window.addEventListener('hashchange', syncHash);
    ========================================================= */
 const sections = { hero: $('#hero'), anatomy: $('#anatomy'), about: $('#about'), projects: $('#projects'), experience: $('#experience'), contact: $('#contact') };
 const callouts = $$('.callout');
+const calloutById = Object.fromEntries(callouts.map(el => [el.dataset.layer, el]));
 const layerCards = $$('.layer-card');
-const layerTicks = $$('#anatomy-ticks li');
 const projectsTrack = $('#projects-track');
 const projectCards = $$('.project-card');
 const wideLayout = matchMedia('(min-width: 1025px)');
@@ -258,7 +257,6 @@ function setActiveLayer(id) {
   if (id === currentLayer) return;
   currentLayer = id;
   layerCards.forEach(card => card.classList.toggle('is-active', card.dataset.layer === id));
-  layerTicks.forEach(tick => tick.classList.toggle('is-active', tick.dataset.layer === id));
   callouts.forEach(callout => callout.classList.toggle('is-active', callout.dataset.layer === id));
   $('#layer-readout').textContent = `LAYER ${id ? pad(STORY.indexOf(id) + 1) : '--'}/06`;
 }
@@ -307,8 +305,9 @@ addEventListener('resize', () => { layoutProjects(); requestScroll(); });
 function onSceneFrame({ anchors, explode }) {
   $('#explode-readout').textContent = `EXPLODE ${String(Math.round(explode * 100)).padStart(3, '0')}%`;
   const show = explode > 0.55;
-  anchors.forEach((anchor, i) => {
-    const el = callouts[i];
+  anchors.forEach(anchor => {
+    const el = calloutById[anchor.id];
+    if (!el) return;
     el.style.transform = `translate3d(${anchor.x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
     el.classList.toggle('is-visible', show && anchor.visible);
   });
