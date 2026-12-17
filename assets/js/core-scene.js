@@ -1,4 +1,4 @@
-// Developer laptop: assembles on load, explodes into its components on scroll.
+// Gaming laptop (Strix G16 style, no logos): assembles on load, explodes into its components on scroll.
 // Each labelled component stands for one layer of the stack (see LAYER_IDS / i18n "part.*").
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -26,8 +26,8 @@ const W = 3.2, D = 2.2; // laptop footprint
 function makeMaterials() {
   const std = (color, metalness, roughness, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
   return {
-    alu: std(0x3b3f48, 0.7, 0.4),
-    aluDark: std(0x24272e, 0.65, 0.48),
+    alu: std(0x30333a, 0.55, 0.48),
+    aluDark: std(0x1d2025, 0.5, 0.55),
     black: std(0x0d0e11, 0.2, 0.65),
     key: std(0xffffff, 0.15, 0.6),
     pcb: std(0x0f3a2b, 0.2, 0.55),
@@ -153,124 +153,196 @@ function cable(from, to, material, radius = 0.008) {
   return m;
 }
 
-function buildQuality(m) { // chassis / bottom case
+// Gaming laptop in the style of a 16" Strix-class machine: thick gunmetal chassis, rear exhaust bumper,
+// wraparound RGB light bar, full keyboard with numpad and highlighted WASD, two fans and a CPU + GPU board.
+// No manufacturer logos or names are drawn.
+const CASE_H = 0.1, DECK_H = 0.045, FLOOR = CASE_H, INNER = 0.025; // internals sit inside the case
+
+// One slowly cycling hue shared by the light bar and the keyboard backlight.
+const rgb = { phase: 0, color: new THREE.Color() };
+const tickRgb = dt => { rgb.phase = (rgb.phase + dt * 0.035) % 1; rgb.color.setHSL(rgb.phase, 0.85, 0.55); };
+
+function slats(group, material, count, { x0, x1, y, z, w, h, d, axis = 'x' }) {
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const p = lerp(x0, x1, t);
+    group.add(axis === 'x' ? mesh(new THREE.BoxGeometry(w, h, d), material, p, y, z) : mesh(new THREE.BoxGeometry(w, h, d), material, z, y, p));
+  }
+}
+
+function buildQuality(m) { // chassis: bottom case, rear exhaust bumper, light bar, feet
   const L = new Layer('quality', V(0, 0, 0), V(0, -1.6, 0.08));
-  L.group.add(mesh(box(W, 0.07, D, 0.035), m.alu, 0, 0.035, 0));
-  L.group.add(flat(mesh(new THREE.PlaneGeometry(W - 0.12, D - 0.12), m.aluDark, 0, 0.0705, 0)));
-  for (let i = 0; i < 10; i++) L.group.add(mesh(new THREE.BoxGeometry(0.025, 0.004, 0.42), m.black, 0.3 + i * 0.08, 0.072, -0.72));
-  [[-1.38, -0.88], [1.38, -0.88], [-1.38, 0.88], [1.38, 0.88]].forEach(([x, z]) => L.group.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 16), m.black, x, -0.008, z)));
-  L.anchor.position.set(1.45, 0.05, 0.8);
+  L.group.add(mesh(box(W, CASE_H, D, 0.04), m.alu, 0, CASE_H / 2, 0));
+  // Rear bumper with large exhaust grilles behind the hinge.
+  L.group.add(mesh(box(2.7, 0.085, 0.16, 0.02), m.aluDark, 0, 0.05, -D / 2 - 0.07));
+  slats(L.group, m.black, 26, { x0: -1.25, x1: -0.18, y: 0.05, z: -D / 2 - 0.152, w: 0.018, h: 0.06, d: 0.01 });
+  slats(L.group, m.black, 26, { x0: 0.18, x1: 1.25, y: 0.05, z: -D / 2 - 0.152, w: 0.018, h: 0.06, d: 0.01 });
+  // Side intake vents near the back.
+  [-1, 1].forEach(side => slats(L.group, m.black, 12, { x0: -0.95, x1: -0.35, y: 0.055, z: side * (W / 2 + 0.002), w: 0.01, h: 0.045, d: 0.022, axis: 'z' }));
+  // Wraparound light bar along the front edge and front corners.
+  const bar = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  L.group.add(mesh(new THREE.BoxGeometry(W - 0.16, 0.014, 0.012), bar, 0, 0.026, D / 2 + 0.002));
+  [-1, 1].forEach(side => L.group.add(mesh(new THREE.BoxGeometry(0.012, 0.014, 0.5), bar, side * (W / 2 + 0.002), 0.026, D / 2 - 0.3)));
+  // Rubber feet: long strips front and back.
+  L.group.add(mesh(box(2.6, 0.02, 0.06, 0.01), m.black, 0, -0.008, D / 2 - 0.16));
+  L.group.add(mesh(box(2.6, 0.02, 0.06, 0.01), m.black, 0, -0.008, -D / 2 + 0.14));
+  L.tickers.push((time, dt) => { tickRgb(dt); bar.color.copy(rgb.color).multiplyScalar(0.75); });
+  L.anchor.position.set(1.45, 0.05, 0.9);
   return L;
 }
 
-function buildInfra(m, L = new Layer('infra', V(0, 0.072, 0), V(0, -0.9, 0.14))) { // battery + cooling
-  const battery = new THREE.Group();
-  battery.add(mesh(box(2.55, 0.045, 0.86, 0.015), m.battery, 0, 0.0225, 0));
-  for (let i = -1; i <= 1; i++) battery.add(mesh(new THREE.BoxGeometry(0.005, 0.046, 0.8), m.black, i * 0.85, 0.023, 0));
-  const label = labelPlane(['LI-ION POLYMER', '11.55V · 72Wh · geats'], 1.1, 0.26);
-  label.position.set(-0.55, 0.0462, 0.05);
-  battery.add(label);
-  L.part(battery, V(0, 0, 0.56), V(0, 0, 0.72));
+function makeFan(m, L) {
   const fan = new THREE.Group();
-  fan.add(mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.055, 40, 1, true), m.black, 0, 0.028, 0));
-  fan.add(mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.006, 40), m.aluDark, 0, 0.003, 0));
+  fan.add(mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.06, 40, 1, true), m.black, 0, 0.03, 0));
+  fan.add(mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.006, 40), m.aluDark, 0, 0.003, 0));
   const rotor = new THREE.Group();
-  rotor.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.045, 20), m.black, 0, 0, 0));
-  for (let i = 0; i < 11; i++) {
-    const blade = mesh(new THREE.BoxGeometry(0.2, 0.035, 0.012), m.aluDark, 0, 0, 0);
-    const holder = new THREE.Group(); holder.rotation.y = (i / 11) * Math.PI * 2;
-    blade.position.x = 0.18; blade.rotation.x = 0.5;
+  rotor.add(mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.045, 20), m.black, 0, 0, 0));
+  for (let i = 0; i < 13; i++) {
+    const blade = mesh(new THREE.BoxGeometry(0.17, 0.035, 0.01), m.aluDark, 0.16, 0, 0);
+    blade.rotation.x = 0.5;
+    const holder = new THREE.Group(); holder.rotation.y = (i / 13) * Math.PI * 2;
     holder.add(blade); rotor.add(holder);
   }
-  rotor.position.y = 0.03;
+  rotor.position.y = 0.032;
   fan.add(rotor);
-  L.part(fan, V(1.08, 0.004, -0.62), V(1.5, 0.32, -0.7));
   L.tickers.push((time, dt, ex) => { rotor.rotation.y += dt * (1.5 + ex * 5); });
-  L.anchor.position.set(1.1, 0.05, 0.6);
+  return fan;
+}
+
+function buildInfra(m) { // battery + two fans
+  const L = new Layer('infra', V(0, INNER, 0), V(0, -0.9, 0.14));
+  const battery = new THREE.Group();
+  battery.add(mesh(box(2.6, 0.045, 0.82, 0.015), m.battery, 0, 0.0225, 0));
+  for (let i = -1; i <= 1; i++) battery.add(mesh(new THREE.BoxGeometry(0.005, 0.046, 0.76), m.black, i * 0.87, 0.023, 0));
+  const label = labelPlane(['LI-ION POLYMER', '15.48V · 90Wh'], 1.1, 0.26);
+  label.position.set(-0.55, 0.0462, 0.05);
+  battery.add(label);
+  L.part(battery, V(0, 0, 0.6), V(0, 0, 0.76));
+  L.part(makeFan(m, L), V(-1.18, 0.004, -0.66), V(-1.55, 0.32, -0.75));
+  L.part(makeFan(m, L), V(1.18, 0.004, -0.66), V(1.55, 0.32, -0.75));
+  L.anchor.position.set(1.1, 0.05, 0.65);
   return L;
 }
 
-function buildBackend(m) { // logic board + CPU + heat pipes
-  const L = new Layer('backend', V(0, 0.072, 0), V(0, -0.25, 0));
+function buildBackend(m) { // logic board with CPU, GPU and VRAM, plus the shared heat pipes
+  const L = new Layer('backend', V(0, INNER, 0), V(0, -0.25, 0));
   const board = new THREE.Group();
-  board.add(mesh(box(2.35, 0.018, 0.95, 0.006), m.pcb, 0, 0.009, 0));
-  [[0.55, 0.3, 0.2, 0.25], [0.9, 0.18, 0.14, -0.3], [-0.95, 0.2, 0.16, 0.25], [-0.2, 0.12, 0.12, 0.3], [0.2, 0.1, 0.18, 0.32], [-0.55, 0.14, 0.1, 0.32]]
+  board.add(mesh(box(1.8, 0.018, 0.95, 0.006), m.pcb, 0, 0.009, 0));
+  [[-0.72, 0.16, 0.12, 0.3], [0.62, 0.12, 0.14, 0.32], [-0.3, 0.1, 0.1, 0.36], [0.76, 0.1, 0.16, -0.36]]
     .forEach(([x, w, d, z]) => board.add(mesh(box(w, 0.012, d, 0.004), m.chip, x, 0.024, z)));
-  for (let i = 0; i < 14; i++) board.add(mesh(new THREE.BoxGeometry(0.03, 0.01, 0.015), m.gold, -1.05 + i * 0.16, 0.022, 0.43));
-  L.part(board, V(-0.2, 0, -0.56), V(-0.2, 0, -0.56));
-  const cpu = new THREE.Group();
-  cpu.add(mesh(box(0.34, 0.012, 0.34, 0.004), m.pcbDark, 0, 0.006, 0));
-  cpu.add(mesh(box(0.24, 0.016, 0.24, 0.004), m.silver, 0, 0.02, 0));
-  L.part(cpu, V(-0.62, 0.018, -0.74), V(-0.62, 0.32, -0.74), { delay: 0.05 });
+  for (let i = 0; i < 10; i++) board.add(mesh(new THREE.BoxGeometry(0.03, 0.01, 0.015), m.gold, -0.75 + i * 0.165, 0.022, 0.44));
+  L.part(board, V(0, 0, -0.56), V(0, 0, -0.56));
+  const chip = (label, accent, x, vram) => {
+    const g = new THREE.Group();
+    g.add(mesh(box(0.34, 0.012, 0.34, 0.004), m.pcbDark, 0, 0.006, 0));
+    g.add(mesh(box(0.22, 0.014, 0.22, 0.004), m.chip, 0, 0.019, 0));
+    const tag = labelPlane([label], 0.2, 0.06, accent);
+    tag.position.set(0, 0.0265, 0.065); g.add(tag);
+    if (vram) [[-0.25, -0.1], [-0.25, 0.1], [0.25, -0.1], [0.25, 0.1]].forEach(([dx, dz]) => g.add(mesh(box(0.1, 0.01, 0.1, 0.003), m.chip, dx, 0.005, dz)));
+    return g;
+  };
+  const cpu = L.part(chip('13th Gen HX', '#7fe7ff', -0.42, false), V(-0.42, 0.018, -0.78), V(-0.42, 0.32, -0.78), { delay: 0.05 });
+  L.part(chip('RTX 4050', '#c8ff4d', 0.3, true), V(0.3, 0.018, -0.78), V(0.3, 0.32, -0.78), { delay: 0.08 });
   const cooler = new THREE.Group();
-  cooler.add(mesh(box(0.4, 0.02, 0.4, 0.006), m.copper, 0, 0, 0));
-  [-0.06, 0.06].forEach(z => {
-    const pipe = mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.72, 12), m.copper, 0.86, 0.02, z);
+  cooler.add(mesh(box(0.3, 0.02, 0.3, 0.006), m.copper, -0.42, 0, 0));
+  cooler.add(mesh(box(0.3, 0.02, 0.3, 0.006), m.copper, 0.3, 0, 0));
+  [-0.09, 0, 0.09].forEach(z => {
+    const pipe = mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.5, 10), m.copper, 0, 0.02, z);
     pipe.rotation.z = Math.PI / 2;
     cooler.add(pipe);
   });
-  L.part(cooler, V(-0.62, 0.06, -0.74), V(-0.62, 0.62, -0.74), { delay: 0.1 });
-  L.anchor.position.set(-0.62, 0.05, -0.74);
+  [-1, 1].forEach(side => slats(cooler, m.copper, 14, { x0: side * 0.95, x1: side * 1.42, y: 0.03, z: -0.27, w: 0.008, h: 0.06, d: 0.12 }));
+  L.part(cooler, V(0, 0.045, -0.78), V(0, 0.62, -0.78), { delay: 0.1 });
+  L.anchor.position.set(-0.42, 0.05, -0.78);
   L.anchorPart = cpu;
   return L;
 }
 
-function buildData(m) { // RAM + SSD
-  const L = new Layer('data', V(0, 0.092, 0), V(0, 0.45, 0.12));
+function buildData(m) { // two SO-DIMM sticks + M.2 SSD
+  const L = new Layer('data', V(0, INNER + 0.02, 0), V(0, 0.45, 0.12));
   const ram = (z, i) => {
     const stick = new THREE.Group();
-    stick.add(mesh(box(0.95, 0.012, 0.24, 0.004), m.pcb, 0, 0, 0));
-    for (let c = 0; c < 4; c++) stick.add(mesh(box(0.16, 0.01, 0.12, 0.003), m.chip, -0.33 + c * 0.22, 0.011, -0.02));
-    stick.add(mesh(new THREE.BoxGeometry(0.9, 0.004, 0.03), m.gold, 0, 0.004, 0.105));
-    const label = labelPlane(['DDR5 16GB', '5600 MT/s'], 0.34, 0.08, '#7fe7ff');
-    label.position.set(0.24, 0.0175, 0.075); label.scale.setScalar(0.9);
+    stick.add(mesh(box(0.95, 0.012, 0.18, 0.004), m.pcb, 0, 0, 0));
+    for (let c = 0; c < 4; c++) stick.add(mesh(box(0.16, 0.01, 0.1, 0.003), m.chip, -0.33 + c * 0.22, 0.011, -0.01));
+    stick.add(mesh(new THREE.BoxGeometry(0.9, 0.004, 0.025), m.gold, 0, 0.004, 0.08));
+    const label = labelPlane(['DDR5 8GB', '4800 MT/s'], 0.34, 0.08, '#7fe7ff');
+    label.position.set(0.24, 0.0175, 0.04); label.scale.setScalar(0.85);
     stick.add(label);
-    L.part(stick, V(0.32, 0, z), V(0.32 + i * 0.12, 0.12 + i * 0.32, z + 0.08 + i * 0.1), { delay: i * 0.08 });
+    L.part(stick, V(-0.05, 0, z), V(-0.05 + i * 0.12, 0.12 + i * 0.32, z + 0.08 + i * 0.1), { delay: i * 0.08 });
   };
-  ram(-0.28, 0); ram(-0.5, 1);
+  ram(-0.42, 0); ram(-0.2, 1);
   const ssd = new THREE.Group();
   ssd.add(mesh(box(0.66, 0.01, 0.17, 0.003), m.pcbDark, 0, 0, 0));
-  ssd.add(mesh(box(0.14, 0.01, 0.12, 0.003), m.chip, -0.2, 0.01, 0));
-  ssd.add(mesh(box(0.18, 0.01, 0.12, 0.003), m.chip, 0.02, 0.01, 0));
-  ssd.add(mesh(box(0.18, 0.01, 0.12, 0.003), m.chip, 0.23, 0.01, 0));
+  [[-0.2, 0.14], [0.02, 0.18], [0.23, 0.18]].forEach(([x, w]) => ssd.add(mesh(box(w, 0.01, 0.12, 0.003), m.chip, x, 0.01, 0)));
   ssd.add(mesh(new THREE.BoxGeometry(0.03, 0.004, 0.14), m.gold, -0.32, 0.004, 0));
-  const ssdLabel = labelPlane(['NVMe 1TB'], 0.34, 0.09, '#8b7bff');
+  const ssdLabel = labelPlane(['NVMe 512GB'], 0.34, 0.09, '#8b7bff');
   ssdLabel.position.set(0.12, 0.0165, 0);
   ssd.add(ssdLabel);
-  L.part(ssd, V(-1.12, 0, -0.32), V(-1.42, 0.24, -0.2), { delay: 0.05 });
-  L.anchor.position.set(0.8, 0.02, -0.28);
+  ssd.rotation.y = Math.PI / 2;
+  L.part(ssd, V(0.72, 0, -0.36), V(0.95, 0.24, -0.25), { delay: 0.05 });
+  L.anchor.position.set(0.4, 0.02, -0.32);
   return L;
 }
 
-function buildRealtime(m) { // Wi-Fi card + antenna leads
-  const L = new Layer('realtime', V(0, 0.092, 0), V(0, 1.0, -0.2));
+function buildRealtime(m) { // Wi-Fi card + antenna leads to the hinge
+  const L = new Layer('realtime', V(0, INNER + 0.02, 0), V(0, 1.0, -0.2));
   const card = new THREE.Group();
-  card.add(mesh(box(0.26, 0.01, 0.3, 0.003), m.pcbDark, 0, 0, 0));
-  card.add(mesh(box(0.2, 0.012, 0.2, 0.003), m.silver, 0, 0.011, -0.02));
-  card.add(mesh(new THREE.BoxGeometry(0.2, 0.004, 0.03), m.gold, 0, 0.004, 0.14));
-  [[-0.06, '#7fe7ff'], [0.06, '#c8ff4d']].forEach(([x]) => card.add(mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 12), m.gold, x, 0.02, -0.12)));
-  L.part(card, V(-1.12, 0, -0.78), V(-1.2, 0.2, -0.78), { re: new THREE.Euler(0.15, 0.4, 0) });
-  const black = m.black;
-  L.group.add(cable(V(-1.18, 0.02, -0.9), V(-1.5, 0.05, -1.04), black));
-  L.group.add(cable(V(-1.06, 0.02, -0.9), V(1.5, 0.05, -1.04), black, 0.006));
-  L.anchor.position.set(-1.12, 0.03, -0.78);
+  card.add(mesh(box(0.22, 0.01, 0.26, 0.003), m.pcbDark, 0, 0, 0));
+  card.add(mesh(box(0.17, 0.012, 0.17, 0.003), m.silver, 0, 0.011, -0.02));
+  card.add(mesh(new THREE.BoxGeometry(0.17, 0.004, 0.03), m.gold, 0, 0.004, 0.12));
+  [-0.05, 0.05].forEach(x => card.add(mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 12), m.gold, x, 0.02, -0.1)));
+  L.part(card, V(-0.72, 0, -0.3), V(-0.8, 0.2, -0.3), { re: new THREE.Euler(0.15, 0.4, 0) });
+  L.group.add(cable(V(-0.77, 0.02, -0.41), V(-1.45, 0.05, -1.04), m.black));
+  L.group.add(cable(V(-0.67, 0.02, -0.41), V(1.45, 0.05, -1.04), m.black, 0.006));
+  L.anchor.position.set(-0.72, 0.03, -0.3);
   return L;
 }
 
-function buildDeck(m) { // top case, keyboard, trackpad (unlabelled)
-  const L = new Layer('deck', V(0, 0.15, 0), V(0, 1.65, 0.35));
-  L.group.add(mesh(box(W, 0.035, D, 0.03), m.alu, 0, 0, 0));
-  L.group.add(flat(mesh(new THREE.PlaneGeometry(2.98, 1.26), m.aluDark, 0, 0.0177, -0.37)));
-  L.group.add(mesh(box(1.1, 0.006, 0.64, 0.003), m.aluDark, 0, 0.019, 0.62));
-  // Keys: one instanced mesh, laid out on a 14.5-unit grid.
-  const rows = [[1.5, ...Array(13).fill(1)], [...Array(13).fill(1), 1.5], [1.5, ...Array(13).fill(1)], [1.75, ...Array(11).fill(1), 1.75], [2.25, ...Array(10).fill(1), 2.25], [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, 1.5]];
-  const u = 0.2, keys = [];
-  rows.forEach((row, r) => { let x = -1.45; row.forEach((width, c) => { keys.push({ x: x + (width * u) / 2, z: -0.9 + r * 0.205, w: width * u - 0.032, lift: 0.18 + rand() * 0.3, delay: rand() * 0.25, accent: (r === 0 && c === 0) || (r === 2 && c === row.length - 1) }); x += width * u; }); });
-  const geometry = new RoundedBoxGeometry(1, 0.032, 0.172, 2, 0.012);
+// Horizontal hue gradient that shows through the gaps between keycaps.
+function backlightTexture() {
+  const texture = canvasTexture(256, 4, (ctx, w, h) => {
+    for (let x = 0; x < w; x++) { ctx.fillStyle = `hsl(${(x / w) * 360}, 85%, 55%)`; ctx.fillRect(x, 0, 1, h); }
+  });
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
+function buildDeck(m) { // top case, keyboard with numpad, trackpad (unlabelled)
+  const L = new Layer('deck', V(0, FLOOR + DECK_H / 2 + 0.002, 0), V(0, 1.65, 0.35));
+  const top = DECK_H / 2;
+  L.group.add(mesh(box(W, DECK_H, D, 0.035), m.alu, 0, 0, 0));
+  const glow = backlightTexture();
+  const well = new THREE.MeshBasicMaterial({ map: glow, color: 0x555555, toneMapped: false });
+  const wellBase = well.color.clone();
+  L.group.add(flat(mesh(new THREE.PlaneGeometry(3.0, 1.06), well, 0, top + 0.0008, -0.44)));
+
+  // Layout in key units: main block is 15u wide, a 0.5u gap, then a 4u numpad.
+  const u = 0.152, x0 = -1.49, zTop = -0.93, pitch = 0.152;
+  const keys = [];
+  const add = (x, z, w, d = 1, accent = false) => keys.push({ x: x0 + x * u + (w * u) / 2, z: zTop + z * pitch + (d * pitch) / 2, w: w * u - 0.026, d: d * pitch - 0.026, accent, lift: 0.18 + rand() * 0.3, delay: rand() * 0.25 });
+  const row = (z, widths, start = 0, d = 1) => { let x = start; widths.forEach(w => { add(x, z, w, d); x += w; }); };
+  row(0, Array(18).fill(19.5 / 18), 0, 0.62);                                   // function row
+  row(0.7, [...Array(13).fill(1), 2]);                                          // numbers + backspace
+  row(1.7, [1.5, ...Array(12).fill(1), 1.5]);                                   // tab row
+  row(2.7, [1.75, ...Array(11).fill(1), 2.25]);                                 // caps row
+  row(3.7, [2.25, ...Array(10).fill(1), 2.75]);                                 // shift row
+  row(4.7, [1, 1, 1, 1.25, 5.25, 1.25, 1.25]);                                  // space row
+  add(12, 4.7, 1); add(13, 4.7, 1, 0.5); add(13, 5.2, 1, 0.5); add(14, 4.7, 1); // arrows
+  const n = 15.5;                                                               // numpad
+  [0.7, 1.7, 2.7, 3.7].forEach((z, r) => [0, 1, 2].forEach(c => add(n + c, z, 1)));
+  add(n + 3, 0.7, 1); add(n + 3, 1.7, 1, 2); add(n + 3, 3.7, 1, 2); add(n, 4.7, 2); add(n + 2, 4.7, 1);
+  // WASD: W is the 3rd key of the tab row, A/S/D the 2nd-4th keys of the caps row.
+  const wasd = [[1.7, 2], [2.7, 1.75], [2.7, 2.75], [2.7, 3.75]].map(([z, x]) => [zTop + z * pitch + pitch / 2, x0 + x * u + u / 2]);
+  keys.forEach(key => { key.accent = wasd.some(([z, x]) => Math.abs(key.z - z) < 0.01 && Math.abs(key.x - x) < 0.01); });
+
+  const geometry = new RoundedBoxGeometry(1, 0.026, 1, 2, 0.008);
   const instanced = new THREE.InstancedMesh(geometry, m.key, keys.length);
-  const dark = new THREE.Color(0x17191e), accent = LIME.clone().multiplyScalar(0.75);
-  keys.forEach((key, i) => instanced.setColorAt(i, key.accent ? accent : dark));
+  const dark = new THREE.Color(0x121418), clear = new THREE.Color(0x5b6170);
+  keys.forEach((key, i) => instanced.setColorAt(i, key.accent ? clear : dark));
   L.group.add(instanced);
+  // Large trackpad centred under the main block.
+  L.group.add(mesh(box(1.3, 0.006, 0.66, 0.004), m.aluDark, x0 + 7.5 * u, top + 0.002, 0.58));
+
   const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3();
   let lastK = -1;
   L.setKeys = k => {
@@ -278,29 +350,51 @@ function buildDeck(m) { // top case, keyboard, trackpad (unlabelled)
     lastK = k;
     keys.forEach((key, i) => {
       const t = easeInOut(clamp((k - key.delay) / (1 - key.delay)));
-      pos.set(key.x, 0.034 + key.lift * t, key.z); scale.set(key.w, 1, 1);
+      pos.set(key.x, top + 0.014 + key.lift * t, key.z); scale.set(key.w, 1, key.d);
       matrix.compose(pos, quat, scale); instanced.setMatrixAt(i, matrix);
     });
     instanced.instanceMatrix.needsUpdate = true;
   };
   L.setKeys(0);
+  // Full glow only shows through the key gaps; once the keys lift, the bare well dims so it is not glaring.
+  L.tickers.push((time, dt, ex) => { glow.offset.x = -rgb.phase; well.color.copy(wellBase).multiplyScalar(lerp(1, 0.35, clamp(ex * 1.5))); });
   return L;
 }
 
-function buildInterface(m) { // lid: display panel + back cover
-  const L = new Layer('interface', V(0, 0.165, -1.08), V(0, 0.78, -1.55));
+// Lid back: brushed gunmetal with a diagonal slash pattern across one corner.
+function lidTexture() {
+  return canvasTexture(1024, 680, (ctx, w, h) => {
+    ctx.fillStyle = '#2b2e35'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 3) { ctx.fillStyle = `rgba(255,255,255,${0.012 + (y % 9 === 0 ? 0.01 : 0)})`; ctx.fillRect(0, y, w, 1); }
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(w * 0.52, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.62); ctx.closePath(); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 3;
+    for (let i = -h; i < w; i += 16) { ctx.beginPath(); ctx.moveTo(i, h); ctx.lineTo(i + h, 0); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(200,255,77,0.35)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(w * 0.52, 0); ctx.lineTo(w, h * 0.62); ctx.stroke();
+  });
+}
+
+function buildInterface(m) { // lid: 16:10 display panel + back cover
+  const L = new Layer('interface', V(0, FLOOR + DECK_H + 0.02, -1.06), V(0, 0.78, -1.55));
   L.ra.set(-0.3, 0, 0); L.re.set(-0.12, 0, 0);
-  const hinge = mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.5, 16), m.aluDark, 0, 0, 0);
-  hinge.rotation.z = Math.PI / 2;
-  L.group.add(hinge);
-  const back = mesh(box(W, 2.12, 0.035, 0.03), m.alu, 0, 1.06, -0.018);
-  L.part(back, back.position.clone(), V(0, 1.06, -0.4));
+  [-1, 1].forEach(side => {
+    const hinge = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 16), m.aluDark, side * 0.95, 0, 0);
+    hinge.rotation.z = Math.PI / 2;
+    L.group.add(hinge);
+  });
+  const back = new THREE.Group();
+  back.add(mesh(box(W, 2.1, 0.04, 0.03), m.alu, 0, 1.05, -0.02));
+  const skin = mesh(new THREE.PlaneGeometry(W - 0.06, 2.04), new THREE.MeshStandardMaterial({ map: lidTexture(), metalness: 0.55, roughness: 0.5 }), 0, 1.05, -0.0405);
+  skin.rotation.y = Math.PI;
+  back.add(skin);
+  L.part(back, V(0, 0, 0), V(0, 0, -0.4));
   const display = new THREE.Group();
-  display.add(mesh(box(W - 0.02, 2.1, 0.014, 0.006), m.bezel, 0, 1.06, 0.007));
+  display.add(mesh(box(W - 0.02, 2.08, 0.014, 0.006), m.bezel, 0, 1.05, 0.007));
   const screenTexture = canvasTexture(1024, 640, drawScreen);
-  const screen = mesh(new THREE.PlaneGeometry(2.96, 1.85), new THREE.MeshBasicMaterial({ map: screenTexture, color: 0xb8bdc6, toneMapped: false }), 0, 1.08, 0.0145);
-  display.add(screen);
-  const lens = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 12), m.chip, 0, 2.06, 0.0145);
+  display.add(mesh(new THREE.PlaneGeometry(3.06, 1.9), new THREE.MeshBasicMaterial({ map: screenTexture, color: 0xb8bdc6, toneMapped: false }), 0, 1.06, 0.0145));
+  const lens = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 12), m.chip, 0, 2.05, 0.0145);
   lens.rotation.x = Math.PI / 2;
   display.add(lens);
   L.part(display, V(0, 0, 0), V(0, 0.04, 0.5));
