@@ -1,3 +1,5 @@
+import { I18N_V2 } from './i18n-v2.js';
+
 export const I18N = {
   en: {
     'meta.title': 'Akhmad Fauzi | Backend, Full-Stack & Quality Assurance',
@@ -161,6 +163,9 @@ export const I18N = {
     'footer.text': 'Akhmad Fauzi · Backend · Full-Stack · Quality Assurance · 2026', 'footer.top': 'Kembali ke atas',
   },
 };
+
+Object.assign(I18N.en, I18N_V2.en);
+Object.assign(I18N.id, I18N_V2.id);
 
 let language = 'en';
 try { language = localStorage.getItem('portfolio_lang') === 'id' ? 'id' : 'en'; } catch { /* Storage can be disabled. */ }

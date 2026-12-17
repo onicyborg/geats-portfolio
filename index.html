@@ -3,74 +3,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Akhmad Fauzi | Backend, Full-Stack &amp; Quality Assurance</title>
-  <meta name="description" content="Akhmad Fauzi (Fauzi), Backend Developer, Full-Stack Developer, and Quality Assurance Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, and software testing.">
-  <meta name="theme-color" content="#0B0D10">
+  <title>Akhmad Fauzi | Full Stack &amp; Backend Engineer</title>
+  <meta name="description" content="Akhmad Fauzi (Fauzi), Full Stack and Backend Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, PostgreSQL, and a quality assurance background.">
+  <meta name="theme-color" content="#05060A">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Akhmad Fauzi | Backend, Full-Stack &amp; Quality Assurance">
-  <meta property="og:description" content="Akhmad Fauzi (Fauzi), Backend Developer, Full-Stack Developer, and Quality Assurance Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, and software testing.">
+  <meta property="og:title" content="Akhmad Fauzi | Full Stack &amp; Backend Engineer">
+  <meta property="og:description" content="Akhmad Fauzi (Fauzi), Full Stack and Backend Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, PostgreSQL, and a quality assurance background.">
   <meta property="og:url" content="https://geats-portfolio.vercel.app/">
   <meta property="og:image" content="https://geats-portfolio.vercel.app/geats.png">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Akhmad Fauzi | Backend, Full-Stack &amp; Quality Assurance">
-  <meta name="twitter:description" content="Akhmad Fauzi (Fauzi), Backend Developer, Full-Stack Developer, and Quality Assurance Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, and software testing.">
+  <meta name="twitter:title" content="Akhmad Fauzi | Full Stack &amp; Backend Engineer">
+  <meta name="twitter:description" content="Akhmad Fauzi (Fauzi), Full Stack and Backend Engineer in Depok, Indonesia. NestJS, Laravel, Next.js, PostgreSQL, and a quality assurance background.">
   <meta name="twitter:image" content="https://geats-portfolio.vercel.app/geats.png">
   <link rel="canonical" href="https://geats-portfolio.vercel.app/">
   <link rel="icon" href="geats.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script>document.documentElement.classList.add('js');</script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
-<body>
+<body class="is-loading">
   <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
-  <header class="site-header"><div class="header-inner container">
-    <a class="wordmark" href="#hero" data-i18n-aria="nav.home" aria-label="Akhmad Fauzi, home">geats<span aria-hidden="true">.</span></a>
-    <nav id="navigation" data-i18n-aria="nav.main" aria-label="Main navigation"><a href="#skills" data-i18n="nav.skills">Skills</a><a href="#services" data-i18n="nav.services">Services</a><a href="#projects" data-i18n="nav.projects">Projects</a><a href="#experience" data-i18n="nav.experience">Experience</a><a href="#contact" data-i18n="nav.contact">Contact</a></nav>
-    <div class="header-actions"><div class="language-switch" role="group" data-i18n-aria="nav.language" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" data-i18n-aria="lang.en" aria-label="English">EN</button><button type="button" data-lang="id" aria-pressed="false" data-i18n-aria="lang.id" aria-label="Indonesian">ID</button></div><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation" data-i18n="nav.menu">Menu</button></div>
-  </div></header>
+
+  <div class="loader" aria-hidden="true">
+    <div class="loader-grid">
+      <p class="loader-label mono" data-i18n="loader.label">Assembling system</p>
+      <p class="loader-count"><span id="loader-count">000</span><small>%</small></p>
+      <div class="loader-bar"><span id="loader-bar"></span></div>
+      <p class="loader-meta mono"><span>AF / 2026</span><span>geats.</span></p>
+    </div>
+  </div>
+
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="backdrop-fallback" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><span class="cursor-label"></span></span></div>
+
+  <header class="site-header">
+    <a class="wordmark" href="#hero" data-i18n-aria="nav.home" aria-label="Akhmad Fauzi, home" data-magnetic>geats<span aria-hidden="true">.</span></a>
+    <nav id="navigation" data-i18n-aria="nav.main" aria-label="Main navigation">
+      <a href="#anatomy" data-i18n="nav.system">System</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#experience" data-i18n="nav.experience">Experience</a>
+      <a href="#services" data-i18n="nav.services">Services</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <div class="language-switch" role="group" data-i18n-aria="nav.language" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" data-i18n-aria="lang.en" aria-label="English">EN</button><button type="button" data-lang="id" aria-pressed="false" data-i18n-aria="lang.id" aria-label="Indonesian">ID</button></div>
+      <a class="header-cta" href="#contact" data-magnetic><span class="pulse" aria-hidden="true"></span><span data-i18n="nav.hire">Hire me</span></a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span data-i18n="nav.menu">Menu</span><i aria-hidden="true"></i></button>
+    </div>
+  </header>
+
   <main id="main" tabindex="-1">
-    <section id="hero" class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="signal-mark" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Independent developer / Depok, Indonesia</span></p>
-        <h1 id="hero-title"><span data-i18n="hero.line1">Building Scalable Systems.</span> <span class="headline-secondary" data-i18n="hero.line2">Writing Efficient Logic.</span></h1>
-        <p class="hero-description" data-i18n="hero.desc">Hi, I'm Akhmad Fauzi, also known as Fauzi. I work across backend development, full-stack web development, and quality assurance. I build with NestJS, Laravel, and Next.js, then verify reliability through API, regression, and automation testing to make systems provably correct.</p>
-        <div class="hero-actions"><a href="#projects" class="button primary" data-i18n="hero.btnProjects">View Projects</a><a href="#contact" class="button secondary" data-i18n="hero.btnContact">Contact Me</a><a href="CV-Akhmad Fauzi.pdf" download="CV-Akhmad-Fauzi.pdf" class="text-link cv-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg><span data-i18n="hero.btnCV">Download CV</span></a></div>
-      </div>
-      <div class="identity-stage">
-        <div class="stage-heading"><span class="status"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.status">Available for Work</span></span><span class="mono">AF / 26</span></div>
-        <div id="card-stage" class="card-stage">
-          <div id="card-fallback" class="card-fallback"><div class="lanyard-static" aria-hidden="true"></div>
-            <article class="id-card" id="id-front" data-i18n-aria="card.front" aria-label="Front of identity card">
-              <div class="id-top"><span>geats.</span><span class="mono">AF / 26</span></div><img src="ace.jpeg" alt="Akhmad Fauzi" width="320" height="250" fetchpriority="high" class="id-photo">
-              <div class="id-details"><p class="mono id-handle">@onicyborg</p><h2>Akhmad Fauzi</h2><p class="id-alias" data-i18n="card.alias">Also known as Fauzi</p><p class="id-role" data-i18n="card.role">Backend · Full-Stack · Quality Assurance</p><p class="id-location" data-i18n="card.location">Depok, Indonesia</p><p class="id-status"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.status">Available for Work</span></p><div class="foil" aria-hidden="true"></div><!-- Decorative ID, not a credential or employee number. --><p class="mono id-number" aria-hidden="true">AF-2026-0001</p></div>
-            </article>
-            <article class="id-card id-back" id="id-back" hidden data-i18n-aria="card.back" aria-label="Back of identity card"><div class="id-top"><span>geats.</span><span class="mono">AF / 26</span></div><div class="id-details"><p class="mono" data-i18n="card.stack">Core toolkit</p><h2>Akhmad Fauzi</h2><ul class="id-stack"><li>NestJS</li><li>Laravel</li><li>PostgreSQL</li><li data-i18n="tag.qa">Quality Assurance</li></ul><div class="id-contacts"><span>akhmadfauzy40@gmail.com</span><span>github.com/onicyborg</span><span>linkedin.com/in/geats</span></div><div class="barcode" aria-hidden="true"></div><p class="mono id-number" aria-hidden="true">AF-2026-0001</p></div></article>
-          </div>
-          <div class="sr-only" id="card-description" data-i18n="card.sr">Akhmad Fauzi, also known as Fauzi. Backend Developer, Full-Stack Developer, and Quality Assurance Engineer. @onicyborg. Depok, Indonesia. Available for Work. Toolkit: NestJS, Laravel, PostgreSQL, Quality Assurance. Email: akhmadfauzy40@gmail.com. GitHub: github.com/onicyborg. LinkedIn: linkedin.com/in/geats.</div>
+    <!-- 00 / Hero -->
+    <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <p class="eyebrow mono"><span class="pulse" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Available for work · Depok, Indonesia</span></p>
+        <h1 id="hero-title" class="hero-title">
+          <span class="line"><span class="split" data-split>Akhmad</span></span>
+          <span class="line"><span class="split outline" data-split>Fauzi</span><span class="hero-mark" aria-hidden="true">®</span></span>
+        </h1>
+        <p class="hero-role mono"><span aria-hidden="true">[</span> <span id="role-cycle" data-i18n="role.fullstack">Full-Stack Developer</span> <span aria-hidden="true">]</span></p>
+        <p class="hero-desc" data-i18n="hero.tagline">I engineer systems from the database up to the interface, then I try to break them. NestJS, Laravel and Next.js, delivered with a QA engineer's discipline.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="button primary" data-magnetic data-cursor="view"><span data-i18n="hero.btnProjects">View Projects</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a href="CV-Akhmad Fauzi.pdf" download="CV-Akhmad-Fauzi.pdf" class="button ghost" data-magnetic><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg><span data-i18n="hero.btnCV">Download CV</span></a>
         </div>
       </div>
-      <div class="hero-baseline"><div class="roles"><span data-i18n="role.backend">Backend Developer</span><span data-i18n="role.fullstack">Full-Stack Developer</span><span data-i18n="role.qa">Quality Assurance Engineer</span></div><a href="https://github.com/onicyborg" target="_blank" rel="noopener noreferrer" class="text-link mono">@onicyborg</a></div>
+      <div class="hero-hud mono" aria-hidden="true">
+        <div class="hud-block"><span>LAT</span><b>-6.4025</b></div>
+        <div class="hud-block"><span>LNG</span><b>106.7942</b></div>
+        <div class="hud-block"><span>LOCAL</span><b id="local-time">--:--</b></div>
+        <div class="hud-block"><span>BUILD</span><b>v3.0 / 2026</b></div>
+      </div>
+      <a class="scroll-cue mono" href="#anatomy"><span class="scroll-cue-line" aria-hidden="true"></span><span data-i18n="hero.scroll">Scroll to take the system apart</span></a>
     </section>
-    <section id="skills" class="section container" aria-labelledby="skills-title"><div class="section-header reveal"><p class="section-index"><span>01</span><span data-i18n="nav.skills">Skills</span></p><div><h2 id="skills-title" data-i18n="skills.heading">Tooling &amp; Expertise</h2><p data-i18n="skills.sub">Technologies I master and use daily to build reliable systems.</p></div></div><div id="skills-table" class="skills-table"></div><div id="skills-notes" class="skills-notes"></div></section>
-    <section id="services" class="section container" aria-labelledby="services-title"><div class="section-header reveal"><p class="section-index"><span>02</span><span data-i18n="nav.services">Services</span></p><div><h2 id="services-title" data-i18n="services.heading">Freelance Services</h2><p data-i18n="services.sub">End-to-end services tailored to your product needs, from scalable web systems to high-performance mobile apps.</p></div></div><div id="services-list" class="services-list"></div></section>
-    <section id="projects" class="section container" aria-labelledby="projects-title"><div class="section-header reveal"><p class="section-index"><span>03</span><span data-i18n="nav.projects">Projects</span></p><div><h2 id="projects-title" data-i18n="projects.heading">Selected Work</h2><p data-i18n="projects.sub">Projects that reflect my technical ability and understanding of system architecture.</p></div></div><div id="projects-list" class="projects-list"></div><div class="projects-footer"><a href="https://github.com/onicyborg?tab=repositories" target="_blank" rel="noopener noreferrer" class="text-link" data-i18n="projects.more">View More Repositories</a></div></section>
-    <section id="experience" class="section container experience-section" aria-labelledby="experience-title"><div class="experience-intro reveal"><p class="section-index"><span>04</span><span data-i18n="nav.experience">Experience</span></p><h2 id="experience-title" data-i18n="exp.heading">Career Track Record</h2><p data-i18n="exp.sub">The professional journey that shaped my technical and analytical perspective.</p></div><div id="timeline" class="timeline"></div></section>
-    <section id="contact" class="section container contact-section" aria-labelledby="contact-title">
-      <p class="section-index reveal"><span>05</span><span data-i18n="nav.contact">Contact</span></p>
-      <div class="contact-grid"><div class="reveal"><span class="status"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.status">Available for Work</span></span><h2 id="contact-title" data-i18n="contact.heading">Let's Collaborate</h2><p data-i18n="contact.sub">Have an interesting project or job opportunity? I'm always open to a discussion.</p></div><div class="contact-details reveal">
-        <a href="mailto:akhmadfauzy40@gmail.com"><span class="mono" data-i18n="contact.email">Email</span><span>akhmadfauzy40@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-        <a href="https://linkedin.com/in/geats" target="_blank" rel="noopener noreferrer"><span class="mono">LinkedIn</span><span>linkedin.com/in/geats</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-        <a href="https://github.com/onicyborg" target="_blank" rel="noopener noreferrer"><span class="mono">GitHub</span><span>github.com/onicyborg</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-        <p class="location"><span class="mono" data-i18n="contact.based">Based in</span><span data-i18n="contact.location">Depok, West Java, Indonesia</span></p>
-      </div></div>
+
+    <!-- 01 / Anatomy: scroll-driven exploded view -->
+    <section id="anatomy" class="anatomy" aria-labelledby="anatomy-title">
+      <div class="anatomy-sticky">
+        <div class="anatomy-head">
+          <p class="section-index mono"><span>01</span><span data-i18n="nav.system">System</span></p>
+          <h2 id="anatomy-title" class="display-md" data-i18n="anatomy.heading">Anatomy of a system</h2>
+          <p class="anatomy-sub" data-i18n="anatomy.sub">Every product I ship is a stack of layers. Scroll to take mine apart.</p>
+        </div>
+        <div id="anatomy-panel" class="anatomy-panel"></div>
+        <ol id="anatomy-ticks" class="anatomy-ticks" aria-hidden="true"></ol>
+        <div id="callouts" class="callouts" aria-hidden="true"></div>
+        <p class="anatomy-hint mono" aria-hidden="true"><span id="explode-readout">EXPLODE 000%</span><span id="layer-readout">LAYER --/06</span></p>
+      </div>
     </section>
-    <noscript><p class="container">Enable JavaScript for the skills, services, projects, and experience details. You can also download the CV above. / Aktifkan JavaScript untuk detail keahlian, layanan, proyek, dan pengalaman. Anda juga dapat mengunduh CV di atas.</p></noscript>
+
+    <!-- 02 / About -->
+    <section id="about" class="section about" aria-labelledby="about-title">
+      <div class="container">
+        <p class="section-index mono reveal"><span>02</span><span data-i18n="nav.about">About</span></p>
+        <div class="about-grid">
+          <div class="portrait-wrap reveal">
+            <div class="portrait" data-tilt>
+              <img src="ace.jpeg" alt="Akhmad Fauzi" width="1086" height="1448" loading="lazy">
+              <span class="portrait-glare" aria-hidden="true"></span>
+              <div class="portrait-tag mono"><span>AF-2026-0001</span><span>@onicyborg</span></div>
+              <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="about-copy">
+            <h2 id="about-title" class="display-md reveal-words" data-i18n="about.heading">Backend depth, full-stack reach, and a tester's instinct.</h2>
+            <p class="about-text reveal" data-i18n="about.text">I'm Akhmad Fauzi, also known as Fauzi. I build production systems with NestJS, Laravel and Next.js: multi-tenant platforms, payment flows, real-time collaboration, and AI-backed features. My background in quality assurance means I design for failure first, documenting every contract and testing every path before it reaches users.</p>
+            <dl class="stats">
+              <div class="stat reveal"><dt data-i18n="stats.years">Years building</dt><dd><span data-count="3">0</span><sup>+</sup></dd></div>
+              <div class="stat reveal"><dt data-i18n="stats.projects">Featured projects</dt><dd><span data-count="6">0</span></dd></div>
+              <div class="stat reveal"><dt data-i18n="stats.hki">Registered IP (HKI)</dt><dd><span data-count="3">0</span></dd></div>
+              <div class="stat reveal"><dt data-i18n="stats.gpa">GPA · Cum Laude</dt><dd><span data-count="3.73" data-decimals="2">0</span></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / Skills marquee -->
+    <section id="skills" class="section skills" aria-labelledby="skills-title">
+      <div class="container">
+        <p class="section-index mono reveal"><span>03</span><span data-i18n="nav.skills">Skills</span></p>
+        <h2 id="skills-title" class="display-md reveal-words" data-i18n="skills.heading2">The toolkit, in constant rotation.</h2>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-a"></div></div>
+      <div class="marquee reverse" aria-hidden="true"><div class="marquee-track" id="marquee-b"></div></div>
+      <div class="container"><div id="skills-grid" class="skills-grid"></div></div>
+    </section>
+
+    <!-- 04 / Projects: pinned horizontal gallery -->
+    <section id="projects" class="projects" aria-labelledby="projects-title">
+      <div class="projects-sticky">
+        <div class="projects-head container">
+          <p class="section-index mono"><span>04</span><span data-i18n="nav.projects">Projects</span></p>
+          <h2 id="projects-title" class="display-md" data-i18n="projects.heading">Selected Work</h2>
+          <p class="projects-counter mono" aria-hidden="true"><span id="projects-current">01</span> / <span id="projects-total">06</span></p>
+        </div>
+        <div class="projects-viewport"><div id="projects-track" class="projects-track"></div></div>
+        <div class="projects-progress" aria-hidden="true"><span id="projects-progress"></span></div>
+      </div>
+    </section>
+
+    <!-- 05 / Experience -->
+    <section id="experience" class="section experience" aria-labelledby="experience-title">
+      <div class="container">
+        <p class="section-index mono reveal"><span>05</span><span data-i18n="nav.experience">Experience</span></p>
+        <h2 id="experience-title" class="display-md reveal-words" data-i18n="exp.heading">Career Track Record</h2>
+        <div class="timeline-wrap">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <div id="timeline" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / Services -->
+    <section id="services" class="section services" aria-labelledby="services-title">
+      <div class="container">
+        <p class="section-index mono reveal"><span>06</span><span data-i18n="nav.services">Services</span></p>
+        <h2 id="services-title" class="display-md reveal-words" data-i18n="services.heading">Freelance Services</h2>
+        <div id="services-list" class="services-list"></div>
+      </div>
+    </section>
+
+    <!-- 07 / Contact -->
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="container contact-inner">
+        <p class="section-index mono reveal"><span>07</span><span data-i18n="nav.contact">Contact</span></p>
+        <h2 id="contact-title" class="contact-title reveal-words" data-i18n="contact.big">Let's build something that scales.</h2>
+        <a class="contact-email" href="mailto:akhmadfauzy40@gmail.com" data-magnetic data-cursor="mail"><span>akhmadfauzy40@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+        <div class="contact-links">
+          <a href="https://linkedin.com/in/geats" target="_blank" rel="noopener noreferrer" data-magnetic><span class="mono">LinkedIn</span><span>/in/geats</span></a>
+          <a href="https://github.com/onicyborg" target="_blank" rel="noopener noreferrer" data-magnetic><span class="mono">GitHub</span><span>@onicyborg</span></a>
+          <a href="https://wa.me/6281347890520" target="_blank" rel="noopener noreferrer" data-magnetic><span class="mono">WhatsApp</span><span>+62 813-4789-0520</span></a>
+          <a href="CV-Akhmad Fauzi.pdf" download="CV-Akhmad-Fauzi.pdf" data-magnetic><span class="mono">CV</span><span data-i18n="hero.btnCV">Download CV</span></a>
+        </div>
+      </div>
+    </section>
+    <noscript><p class="container noscript">Enable JavaScript for the projects, experience, and interactive system view. You can also download the CV. / Aktifkan JavaScript untuk melihat proyek, pengalaman, dan tampilan sistem interaktif.</p></noscript>
   </main>
-  <footer class="container site-footer"><p data-i18n="footer.text">Akhmad Fauzi · Backend · Full-Stack · Quality Assurance · 2026</p><a href="#hero" class="text-link" data-i18n="footer.top">Back to top</a></footer>
+
+  <footer class="site-footer">
+    <p class="footer-mark" aria-hidden="true">geats.</p>
+    <div class="footer-row container mono">
+      <p data-i18n="footer.text2">© 2026 Akhmad Fauzi · Built by hand with three.js</p>
+      <a href="#hero" class="text-link" data-i18n="footer.top">Back to top</a>
+    </div>
+  </footer>
+
   <dialog id="project-dialog" aria-modal="true" aria-labelledby="project-title" class="project-dialog"><div class="dialog-toolbar"><span id="project-number" class="mono"></span><button type="button" class="close-button" data-close-project data-i18n-aria="projects.close" aria-label="Close project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="project-content"></div><div class="dialog-navigation"><button type="button" id="previous-project" class="text-link" data-i18n="projects.prev">Previous project</button><span id="project-position" class="mono" aria-live="polite" aria-atomic="true"></span><button type="button" id="next-project" class="text-link" data-i18n="projects.next">Next project</button></div></dialog>
   <dialog id="lightbox" class="lightbox" aria-modal="true" aria-labelledby="lightbox-title"><div class="lightbox-toolbar"><h2 id="lightbox-title"></h2><button type="button" class="close-button" id="close-lightbox" data-i18n-aria="projects.closeImage" aria-label="Close image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><img id="lightbox-image" alt="" width="1600" height="1000"></dialog>
 </body>

@@ -14,15 +14,16 @@ Deploy di Vercel sebagai situs statis, tanpa build command, dengan root reposito
 
 ## Struktur
 
-- `index.html`: struktur halaman, metadata, kartu HTML, dialog.
-- `assets/css/styles.css`: token Graphite & Signal, layout responsif, komponen, reduced motion.
-- `assets/js/main.js`: navigasi, konten terstruktur, render proyek, modal, lightbox, i18n, aktivasi scene.
-- `assets/js/i18n.js`: kamus `I18N.en` / `I18N.id`, termasuk ARIA, metadata, dan teks canvas. Preferensi bahasa disimpan di `portfolio_lang`.
+- `index.html`: struktur halaman, metadata, dialog proyek dan lightbox.
+- `assets/css/styles.css`: token warna (void black, lime, violet, ice), tipografi Syne / Instrument Sans / Geist Mono, layout pinned, responsif, reduced motion, fallback tanpa WebGL.
+- `assets/js/main.js`: render konten, orkestrasi scroll (hero, anatomy, proyek horizontal, timeline), modal, loader, boot scene.
+- `assets/js/core-scene.js`: "System Core" three.js: enam lapisan (Infra, Data, Backend, Real-time, Interface, Quality) yang dirakit saat load dan meledak (exploded view) saat scroll, dengan bloom, starfield, grid lantai, spine data, dan callout HTML.
+- `assets/js/fx.js`: cursor kustom, elemen magnetik, split text, scramble, reveal, counter, tilt 3D, spotlight, jam lokal, smooth scroll Lenis (CDN, opsional).
+- `assets/js/i18n.js` + `assets/js/i18n-v2.js`: kamus EN/ID; `i18n-v2.js` berisi teks redesign.
 - `assets/js/projects-data.js`: satu sumber data kartu dan modal proyek.
-- `assets/js/scene.js`: kartu ID three.js, spring pendulum, drag, flip, resource disposal.
-- `assets/projects/<slug>/`: tiga slot screenshot tiap proyek.
+- `assets/projects/<slug>/`: tiga slot screenshot tiap proyek; `01.webp` juga menjadi cover kartu.
 
-`ace.jpeg`, `geats.png`, `CV-Akhmad Fauzi.pdf`, serta `pdf-version.html` tersedia di repository. CV dua halaman kini mencantumkan Papanclip sebagai pekerjaan full-stack, termasuk kontribusi Next.js, NestJS, PostgreSQL, dan layanan AI FastAPI, serta tetap memuat pengalaman magang KAI. Portfolio menampilkan enam proyek; Namikulo Course belum ditambahkan ke CV. Salinan PDF sebelum revisi Papanclip disimpan lokal sebagai `CV-Akhmad Fauzi.pre-papanclip.pdf` dan diabaikan Git. Versi index sebelumnya tersedia di riwayat Git; tidak ada halaman legacy yang ikut dipublikasikan.
+Debug: `?debug` menampilkan `window.__scene.bench(n)` (ms per frame), `?nolenis` mematikan smooth scroll.
 
 ## Isi proyek
 
@@ -55,22 +56,14 @@ Isi `links.live` dan `links.repo` dalam `projects-data.js` dengan URL publik yan
 
 Deep link contoh: `/#project=finance-workspace-api`. Modal mendukung Tab/Shift+Tab, Escape, backdrop, tombol sebelumnya/berikutnya, browser Back/Forward, dan pengembalian fokus ke kartu pemicu.
 
-## Kartu ID
+## Arah desain (redesign imersif)
 
-Drag kartu mengikuti arah pointer, termasuk tarikan ke bawah dengan mouse. Lepaskan untuk melenting ke atas dan memantul hingga kembali ke posisi semula. Lanyard mengikuti posisi klip. Klik/ketuk kartu untuk membalik; gestur vertikal pada layar sentuh tetap menggulir halaman. Tidak ada tombol atau petunjuk tambahan di bawah kartu. Saat kartu mendapat fokus keyboard, Enter/Spasi membalik, panah bawah memicu pantulan, dan P menjeda atau melanjutkan gerakan. Kartu HTML juga dapat dibalik dengan klik atau Enter/Spasi. Tekstur 2048 × 3168 px dan ukuran kartu lebih besar membantu keterbacaan. Tidak menggunakan giroskop atau library fisika.
+Konsep "Anatomy of a System": inti 3D yang mewakili stack kerja Fauzi. Loader merakit sistem, hero menampilkan inti utuh, section Anatomy (pinned) membongkarnya lapis demi lapis dengan kamera yang mengorbit dan panel penjelasan per lapisan. Inti lalu mengecil hingga hilang selama section konten dan kembali di Contact.
 
-Kartu HTML langsung tersedia sebelum scene dimuat. Reduced motion, WebGL tidak tersedia, kegagalan CDN, kehilangan context, atau perangkat dengan ≤2 logical cores / ≤2 GB deviceMemory memakai kartu HTML. Nilai perangkat merupakan heuristik konservatif, bukan benchmark. Render berhenti saat kartu di luar viewport, tab tersembunyi, atau dijeda melalui keyboard. Geometry, material, texture, observer, dan event listener dilepas saat scene dihentikan. Nomor AF-2026-0001 dan barcode bersifat dekoratif.
-
-## Arah desain
-
-Portfolio untuk calon rekan kerja, recruiter, dan klien, dengan bahasa visual editorial teknis. ENERGY 2 / RHYTHM 3 / MOTION 2. Prioritas: Antislop, UI/UX Pro Max, lalu three.js.
-
-- Graphite memenuhi brief identitas; amber hanya pada aksi, fokus, status aktif, dan penanda kecil.
-- Instrument Sans mengutamakan keterbacaan; Geist Mono membedakan metadata dari konten.
-- Nomor section dan garis 1 px memberi navigasi visual. Keahlian berupa daftar, layanan berupa baris, proyek pertama diberi ruang lebih besar, pengalaman berupa kronologi.
-- Kartu ID dengan foto asli menghubungkan identitas personal dengan peran teknis. Foil hanya berada pada kartu fisik; tidak ada glow atau grid latar halaman.
-- Panah menunjukkan aksi membuka detail atau tautan kontak. Badge hanya untuk teknologi dan status pengalaman yang sudah ada.
-- Reveal 12 px membantu mengikuti urutan konten. Tidak ada loop dekoratif lain di luar kartu ID.
+- Proyek tampil sebagai galeri horizontal pinned dengan kartu berperspektif 3D (desktop ≥1025px); di layar kecil menjadi daftar vertikal.
+- Reduced motion: tanpa loader animasi, tanpa smooth scroll, tanpa animasi idle; exploded view tetap mengikuti scroll.
+- WebGL tidak tersedia, kehilangan context, atau perangkat ≤2 core / ≤2 GB: latar gradien statis dan lapisan Anatomy tampil sebagai daftar kartu.
+- Pixel ratio dibatasi (1.75 desktop, 1.3 mobile) dan turun otomatis bila frame lambat; render berhenti saat tab tersembunyi.
 
 ## TODO pemilik
 
