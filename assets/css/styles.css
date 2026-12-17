@@ -68,7 +68,9 @@ body.is-ready .loader { clip-path: inset(0 0 100% 0); pointer-events: none; }
 .cursor.has-label .cursor-ring::before { transform: scale(2.4); background: var(--lime); border-color: var(--lime); }
 .cursor.is-down .cursor-ring::before { transform: scale(.8); }
 .cursor-label { position: absolute; transform: translate(-50%, -50%); font: 600 11px var(--mono); text-transform: uppercase; color: #05060a; letter-spacing: .04em; white-space: nowrap; }
-html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+html.has-cursor body:not(.scroll-locked), html.has-cursor body:not(.scroll-locked) a, html.has-cursor body:not(.scroll-locked) button { cursor: none; }
+/* Dialogs render in the top layer, above the custom cursor, so the native cursor takes over while one is open. */
+body.scroll-locked .cursor { opacity: 0 !important; }
 
 /* ---------- header ---------- */
 .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 18px var(--gutter); transition: padding .4s var(--ease); }
