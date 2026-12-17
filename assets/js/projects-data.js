@@ -1,6 +1,23 @@
 export const PROJECTS = [
   {
-    slug: 'papanclip', title: 'Papanclip', number: '001',
+    slug: 'scamtracker', title: 'ScamTracker', number: '001',
+    summary: 'proj7.desc', problem: 'proj7.problem', contribution: 'proj7.contribution',
+    features: ['proj7.f1', 'proj7.f2', 'proj7.f3', 'proj7.f4', 'proj7.f5', 'proj7.f6', 'proj7.f7', 'proj7.f8'],
+    tech: ['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'Socket.IO'],
+    techGroups: [
+      { label: 'proj2.techFrontend', items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'React Flow', 'MapLibre GL'] },
+      { label: 'proj2.techBackend', items: ['NestJS', 'TypeScript', 'Drizzle ORM', 'PostgreSQL'] },
+      { label: 'proj7.techJobs', items: ['Redis', 'Background worker', 'Socket.IO'] },
+      { label: 'proj7.techSecurity', items: ['Encrypted identity vault', 'TOTP MFA', 'WhatsApp OTP', 'Audit log'] },
+      { label: 'proj2.techQuality', items: ['Docker', 'GitHub Actions', 'Supertest', 'Playwright'] },
+    ],
+    links: { live: 'https://scamtracker.geats.web.id', repo: '' }, // Source code is private.
+    screenshots: ['assets/projects/scamtracker/01.webp', 'assets/projects/scamtracker/02.webp', 'assets/projects/scamtracker/03.webp'],
+    screenshotAlts: ['proj7.s1', 'proj7.s2', 'proj7.s3'],
+    role: 'role.fullstack',
+  },
+  {
+    slug: 'papanclip', title: 'Papanclip', number: '002',
     summary: 'proj2.desc', problem: 'proj2.problem', contribution: 'proj2.contribution',
     features: ['proj2.f1', 'proj2.f2', 'proj2.f3', 'proj2.f4', 'proj2.f5', 'proj2.f6', 'proj2.f7', 'proj2.f8', 'proj2.f9', 'proj2.f10'],
     tech: ['Next.js', 'NestJS', 'PostgreSQL', 'FastAPI', 'Socket.IO'],
@@ -19,7 +36,7 @@ export const PROJECTS = [
     role: 'role.fullstack',
   },
   {
-    slug: 'finance-workspace-api', title: 'Finance Workspace API', number: '002',
+    slug: 'finance-workspace-api', title: 'Finance Workspace API', number: '003',
     summary: 'proj1.desc', features: ['proj1.f1', 'proj1.f2', 'proj1.f3', 'proj1.f4'],
     tech: ['NestJS', 'TypeScript', 'PostgreSQL', 'Prisma', 'Swagger'],
     links: { live: 'https://finance-workspace-api.vercel.app/docs', repo: 'https://github.com/onicyborg/finance-workspace-api.git' }, // TODO: add verified live and repository URLs.
@@ -27,7 +44,7 @@ export const PROJECTS = [
     role: 'role.backend',
   },
   {
-    slug: 'easykan', title: 'EasyKan', number: '003',
+    slug: 'easykan', title: 'EasyKan', number: '004',
     summary: 'proj3.desc', features: ['proj3.f1', 'proj3.f2', 'proj3.f3', 'proj3.f4'],
     tech: ['PHP', 'Laravel', 'PostgreSQL', 'MS Graph API'],
     links: { live: '', repo: '' }, // Company project; demo and source code are private.
@@ -35,7 +52,7 @@ export const PROJECTS = [
     role: 'role.fullstack',
   },
   {
-    slug: 'K2-Net', title: 'K2-Net', number: '004',
+    slug: 'K2-Net', title: 'K2-Net', number: '005',
     summary: 'proj4.desc', features: ['proj4.f1', 'proj4.f2', 'proj4.f3', 'proj4.f4'],
     tech: ['PHP', 'Laravel 12', 'MySQL', 'PostgreSQL', 'JWT', 'WhatsApp API', 'Metronic v8'],
     links: { live: 'https://k2-net.namikulo.com/', repo: 'https://github.com/onicyborg/K2-Net.git' }, // TODO: add verified live and repository URLs.
@@ -43,7 +60,7 @@ export const PROJECTS = [
     role: 'role.fullstack',
   },
   {
-    slug: 'Antre-In', title: 'Antre-In', number: '005',
+    slug: 'Antre-In', title: 'Antre-In', number: '006',
     summary: 'proj5.desc', features: ['proj5.f1', 'proj5.f2', 'proj5.f3', 'proj5.f4'],
     tech: ['PHP 8.2', 'Laravel 12', 'MySQL/MariaDB', 'Blade Templates', 'jQuery', 'Bootstrap 4', 'Otika Admin Template'],
     links: { live: 'https://antre-in.skripsian.site/', repo: 'https://github.com/onicyborg/antre-in.git' }, // TODO: add verified live and repository URLs.
@@ -51,7 +68,7 @@ export const PROJECTS = [
     role: 'role.fullstack',
   },
   {
-    slug: 'namikulo-course', title: 'Namikulo Course', number: '006',
+    slug: 'namikulo-course', title: 'Namikulo Course', number: '007',
     summary: 'proj6.desc', problem: 'proj6.problem', contribution: 'proj6.contribution',
     features: ['proj6.f1', 'proj6.f2', 'proj6.f3', 'proj6.f4'],
     tech: ['PHP', 'Laravel 12', 'Blade', 'Custom CSS', 'JavaScript', 'Bootstrap 4', 'PostgreSQL/MySQL', 'Midtrans Core API', 'Cloudflare R2', 'ffmpeg.wasm', 'hls.js', 'Lexical', 'Yajra DataTables', 'Dompdf'],

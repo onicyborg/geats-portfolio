@@ -268,7 +268,7 @@ body.is-ready .hero-hud, body.is-ready .scroll-cue { transition-delay: 1.4s; }
 .project-info { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 40px); gap: 16px; min-width: 0; }
 .project-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
 .project-top span:first-child { color: var(--lime); }
-.project-name { font: 800 clamp(28px, 2.7vw, 46px)/.95 var(--display); overflow-wrap: anywhere; letter-spacing: -.05em; }
+.project-name { font: 800 clamp(26px, 2.25vw, 40px)/.95 var(--display); overflow-wrap: break-word; letter-spacing: -.05em; }
 .project-summary { color: #b0b6c0; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .project-tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .project-tech span { padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font: 500 11px var(--mono); color: #d5d9df; }
@@ -433,6 +433,7 @@ dialog { color: var(--text); }
   .layer-card h3 { font-size: 22px; }
   .layer-card p:not(.layer-index) { font-size: 14px; }
   .callouts, .anatomy-hint { display: none; }
+  .project-name { font-size: clamp(20px, 6.8vw, 34px); }
   body.in-anatomy .anatomy-head { opacity: 0; transform: translateY(-20px); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(3) { border-left: 0; padding-left: 0; }
