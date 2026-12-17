@@ -1,9 +1,5 @@
 // "System Core": a six-layer machine that assembles on load and explodes on scroll.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -27,12 +23,13 @@ const ASSEMBLED_GAP = 0.42;
 const EXPLODED_GAP = 1.16;
 
 /* ---------- materials ---------- */
-// Colors above 1.0 (toneMapped: false) are what the bloom pass picks up.
+// Soft, non-blooming glow: old "gain" values map into a muted 0.2..0.8 brightness range.
+const soften = gain => Math.min(0.8, 0.18 + gain * 0.2);
 function glowMaterial(color, kind = 'mesh', { gain = 1, ...options } = {}) {
   const Material = kind === 'line' ? THREE.LineBasicMaterial : THREE.MeshBasicMaterial;
-  const material = new Material({ color: color.clone().multiplyScalar(gain), transparent: true, toneMapped: false, depthWrite: kind !== 'line', ...options });
+  const material = new Material({ color: color.clone().multiplyScalar(soften(gain)), transparent: true, toneMapped: false, depthWrite: kind !== 'line', ...options });
   material.userData.base = color.clone();
-  material.userData.gain = gain;
+  material.userData.gain = soften(gain);
   return material;
 }
 
@@ -86,11 +83,11 @@ function buildInfra(layer) {
 
 function buildData(layer) {
   layer.plate();
-  const disk = new THREE.CylinderGeometry(0.66, 0.66, 0.07, 64);
+  const disk = new THREE.CylinderGeometry(0.66, 0.66, 0.07, 40);
   for (let i = 0; i < 3; i++) {
     const mesh = new THREE.Mesh(disk, layer.mats.metalLight);
-    mesh.add(layer.edges(new THREE.CylinderGeometry(0.662, 0.662, 0.072, 64), VIOLET, 1.8));
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.665, 0.008, 6, 96), layer.glow(glowMaterial(i === 1 ? LIME : VIOLET, 'mesh', { gain: 2.4 })));
+    mesh.add(layer.edges(new THREE.CylinderGeometry(0.662, 0.662, 0.072, 40), VIOLET, 1.8));
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.665, 0.008, 4, 64), layer.glow(glowMaterial(i === 1 ? LIME : VIOLET, 'mesh', { gain: 2.4 })));
     band.rotation.x = Math.PI / 2;
     mesh.add(band);
     layer.part(mesh, new THREE.Vector3(0, 0.1 + i * 0.075, 0), new THREE.Vector3(0, 0.25 + i * 0.42, 0), { re: new THREE.Euler(0, i * 0.6, 0), delay: i * 0.05 });
@@ -125,11 +122,11 @@ function buildBackend(layer) {
 }
 
 function buildRealtime(layer) {
-  const ringPlate = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.06, 96, 1, true), layer.mats.metal);
+  const ringPlate = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.06, 64, 1, true), layer.mats.metal);
   layer.inner.add(ringPlate);
-  ringPlate.add(layer.edges(new THREE.CylinderGeometry(1.25, 1.25, 0.06, 96), ICE, 1.2));
+  ringPlate.add(layer.edges(new THREE.CylinderGeometry(1.25, 1.25, 0.06, 64), ICE, 1.2));
   const orbit = new THREE.Group();
-  const torus = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.018, 8, 160), layer.glow(glowMaterial(ICE, 'mesh', { gain: 2.6 })));
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.014, 6, 96), layer.glow(glowMaterial(ICE, 'mesh', { gain: 2.6 })));
   torus.rotation.x = Math.PI / 2;
   orbit.add(torus);
   const nodeGeometry = new THREE.SphereGeometry(0.055, 16, 16);
@@ -178,7 +175,7 @@ function buildQuality(layer) {
   dome.add(shell);
   const inner = layer.edges(new THREE.OctahedronGeometry(0.42, 0), LIME, 2.6);
   dome.add(inner);
-  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 24), layer.glow(glowMaterial(LIME, 'mesh', { gain: 3.2 })));
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), layer.glow(glowMaterial(LIME, 'mesh', { gain: 3.2 })));
   dome.add(heart);
   layer.part(dome, new THREE.Vector3(0, 0.06, 0), new THREE.Vector3(0, 0.55, 0), { se: 1.25, re: new THREE.Euler(0, Math.PI / 5, 0) });
   layer.tickers.push((time, dt) => { shell.rotation.y += dt * 0.15; inner.rotation.y -= dt * 0.7; inner.rotation.x += dt * 0.35; heart.scale.setScalar(1 + Math.sin(time * 3) * 0.12); });
@@ -207,7 +204,7 @@ function makeStars(count, pixelRatio) {
     uniforms: { uTime: { value: 0 }, uPixel: { value: pixelRatio }, uOpacity: { value: 1 } },
     vertexShader: `attribute float aScale; attribute float aPhase; attribute vec3 aColor; uniform float uTime; uniform float uPixel; varying float vAlpha; varying vec3 vColor;
       void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float tw = 0.55 + 0.45 * sin(uTime * 1.4 + aPhase); gl_PointSize = aScale * uPixel * (2.0 + tw) * (22.0 / -mv.z); vAlpha = tw; vColor = aColor; }`,
-    fragmentShader: `uniform float uOpacity; varying float vAlpha; varying vec3 vColor; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vColor, a * vAlpha * uOpacity); }`,
+    fragmentShader: `uniform float uOpacity; varying float vAlpha; varying vec3 vColor; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vColor, a * vAlpha * uOpacity * 0.6); }`,
   });
   return new THREE.Points(geometry, material);
 }
@@ -236,7 +233,7 @@ function makeSpineFlow(count) {
   geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
   const material = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uHeight: { value: 1 }, uOpacity: { value: 0 }, uPixel: { value: 1 }, uColor: { value: LIME.clone().multiplyScalar(1.6) } },
+    uniforms: { uTime: { value: 0 }, uHeight: { value: 1 }, uOpacity: { value: 0 }, uPixel: { value: 1 }, uColor: { value: LIME.clone().multiplyScalar(0.7) } },
     vertexShader: `uniform float uTime; uniform float uHeight; uniform float uPixel; varying float vFade;
       void main(){ float t = fract(position.x + uTime * 0.18); vec3 p = vec3(position.y, (t - 0.5) * uHeight, position.z); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; vFade = sin(t * 3.14159); gl_PointSize = uPixel * 26.0 / -mv.z; }`,
     fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vFade; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uColor, smoothstep(0.5, 0.0, d) * vFade * uOpacity); }`,
@@ -247,10 +244,10 @@ function makeSpineFlow(count) {
 /* ---------- main factory ---------- */
 export async function createCoreScene({ canvas, onFrame, onFail, mobile = false, reducedMotion = false }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: false, powerPreference: 'high-performance' });
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.3 : 1.75);
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
   renderer.setPixelRatio(pixelRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.85;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(BG, 1);
 
@@ -263,14 +260,14 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
   const mats = {
-    metal: new THREE.MeshPhysicalMaterial({ color: 0x0b0d12, metalness: 0.88, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.25, envMapIntensity: 0.75 }),
-    metalLight: new THREE.MeshPhysicalMaterial({ color: 0x1b1f29, metalness: 0.9, roughness: 0.34, envMapIntensity: 0.9 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xbfd0ff, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: 1.4 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x0b0d12, metalness: 0.85, roughness: 0.38, envMapIntensity: 0.45 }),
+    metalLight: new THREE.MeshStandardMaterial({ color: 0x191c24, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.5 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xbfd0ff, metalness: 0.1, roughness: 0.1, transparent: true, opacity: 0.08, depthWrite: false, envMapIntensity: 0.6 }),
   };
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 7, 6); scene.add(key);
-  const rimLime = new THREE.PointLight(LIME, 18, 20, 2); rimLime.position.set(-4, 1, -3); scene.add(rimLime);
-  const rimViolet = new THREE.PointLight(VIOLET, 22, 22, 2); rimViolet.position.set(4, -2, -4); scene.add(rimViolet);
+  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(4, 7, 6); scene.add(key);
+  const rimLime = new THREE.PointLight(LIME, 6, 20, 2); rimLime.position.set(-4, 1, -3); scene.add(rimLime);
+  const rimViolet = new THREE.PointLight(VIOLET, 8, 22, 2); rimViolet.position.set(4, -2, -4); scene.add(rimViolet);
 
   // Core
   const root = new THREE.Group();   // position / scale in the page
@@ -284,7 +281,7 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
   });
   const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 12), glowMaterial(LIME, 'mesh', { gain: 1.5 }));
   core.add(spine);
-  const flow = makeSpineFlow(mobile ? 90 : 180);
+  const flow = makeSpineFlow(mobile ? 40 : 80);
   flow.material.uniforms.uPixel.value = pixelRatio;
   core.add(flow);
   const beams = new THREE.Group();
@@ -294,36 +291,32 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     beams.add(new THREE.Line(geometry, beamMaterial));
   });
   core.add(beams);
-  const scanner = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.006, 6, 180), glowMaterial(LIME, 'mesh', { gain: 2.8 }));
+  const scanner = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.006, 4, 96), glowMaterial(LIME, 'mesh', { gain: 2.8 }));
   scanner.rotation.x = Math.PI / 2;
   core.add(scanner);
 
-  const stars = makeStars(mobile ? 700 : 1700, pixelRatio);
+  const stars = makeStars(mobile ? 260 : 600, pixelRatio);
   scene.add(stars);
   const floor = makeFloor();
   floor.position.y = -4.6;
   scene.add(floor);
 
   // Postprocessing
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), mobile ? 0.7 : 0.95, 0.55, 0.62);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  // No postprocessing: one direct render pass keeps the GPU cost low.
+  const composer = { render: () => renderer.render(scene, camera), setSize() {}, dispose() {} };
 
   // State
   const scroll = { hero: 0, anatomy: 0, after: 0, contact: 0 };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const view = { away: 0, explode: 0, dist: 10, azimuth: 0.5, elevation: 0.2, lookY: 0, spin: 0, rx: 0, intro: reducedMotion ? 1 : 0 };
   const rootTarget = new THREE.Vector3();
-  let width = 1, height = 1, isMobile = mobile, activeId = null, running = true, frame = 0, last = performance.now(), time = 0, disposed = false;
+  let skip = 0, width = 1, height = 1, isMobile = mobile, activeId = null, running = true, frame = 0, last = performance.now(), time = 0, disposed = false;
 
   function resize() {
     width = window.innerWidth; height = document.documentElement.clientHeight || window.innerHeight;
     isMobile = width < 800;
     renderer.setSize(width, height, false);
     composer.setSize(width, height);
-    bloom.resolution.set(width * 0.5, height * 0.5);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
@@ -408,17 +401,17 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
         part.object.rotation.set(lerp(part.ra.x, part.re.x, k), lerp(part.ra.y, part.re.y, k), lerp(part.ra.z, part.re.z, k));
         part.object.scale.setScalar(lerp(part.sa, part.se, k));
       });
-      const dim = activeId ? lerp(0.3, 1.5, layer.focus) : 1;
+      const dim = activeId ? lerp(0.4, 1.2, layer.focus) : 1;
       layer.glows.forEach(material => { material.color.copy(material.userData.base).multiplyScalar(material.userData.gain * dim); });
       layer.tickers.forEach(fn => fn(time, reducedMotion ? 0 : dt));
     });
 
     const span = lerp(ASSEMBLED_GAP, EXPLODED_GAP, clamp(view.explode)) * 5 + 0.6;
-    spine.scale.y = span; spine.material.opacity = clamp(view.explode * 1.4);
-    flow.material.uniforms.uHeight.value = span; flow.material.uniforms.uOpacity.value = clamp(view.explode * 1.6);
+    spine.scale.y = span; spine.material.opacity = clamp(view.explode * 1.4) * 0.45;
+    flow.material.uniforms.uHeight.value = span; flow.material.uniforms.uOpacity.value = clamp(view.explode * 1.6) * 0.55;
     beams.scale.y = span; beamMaterial.opacity = clamp(view.explode * 1.2 - 0.2) * 0.55;
     const activeLayer = layers.find(layer => layer.id === activeId);
-    scanner.material.opacity = activeLayer ? clamp(activeLayer.focus) * (0.6 + Math.sin(time * 4) * 0.25) : damp(scanner.material.opacity, 0, 6, dt);
+    scanner.material.opacity = activeLayer ? clamp(activeLayer.focus) * (0.3 + Math.sin(time * 3) * 0.1) : damp(scanner.material.opacity, 0, 6, dt);
     if (activeLayer) { scanner.position.y = activeLayer.group.position.y; scanner.scale.setScalar(1 + ((time * 0.6) % 1) * 0.08); }
 
     stars.rotation.y = time * 0.01 + pointer.sx * 0.05;
@@ -426,7 +419,7 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     stars.material.uniforms.uTime.value = time;
     flow.material.uniforms.uTime.value = time;
     floor.material.uniforms.uTime.value = time;
-    floor.material.uniforms.uOpacity.value = 1 - scroll.after * (1 - scroll.contact) * 0.7;
+    floor.material.uniforms.uOpacity.value = 0.5 * (1 - scroll.after * (1 - scroll.contact) * 0.7);
     floor.position.x = root.position.x;
 
     const lookAt = tmp.set(root.position.x * 0.0, view.lookY + root.position.y * 0.0, 0);
@@ -468,7 +461,8 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     last = now;
     adaptQuality(dt);
     update(dt);
-    composer.render();
+    // While the core is hidden only the starfield moves, so a third of the frames is enough.
+    if (view.away < 0.9 || (skip = (skip + 1) % 3) === 0) composer.render();
     frame = requestAnimationFrame(loop);
   }
 

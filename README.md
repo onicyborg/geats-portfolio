@@ -63,7 +63,7 @@ Konsep "Anatomy of a System": inti 3D yang mewakili stack kerja Fauzi. Loader me
 - Proyek tampil sebagai galeri horizontal pinned dengan kartu berperspektif 3D (desktop ≥1025px); di layar kecil menjadi daftar vertikal.
 - Reduced motion: tanpa loader animasi, tanpa smooth scroll, tanpa animasi idle; exploded view tetap mengikuti scroll.
 - WebGL tidak tersedia, kehilangan context, atau perangkat ≤2 core / ≤2 GB: latar gradien statis dan lapisan Anatomy tampil sebagai daftar kartu.
-- Pixel ratio dibatasi (1.75 desktop, 1.3 mobile) dan turun otomatis bila frame lambat; render berhenti saat tab tersembunyi.
+- Ringan: tanpa postprocessing/bloom, glow redup tanpa clipping, MeshStandardMaterial, 600 bintang (260 mobile), tanpa grain dan backdrop blur. Pixel ratio dibatasi (1.5 desktop, 1.25 mobile) dan turun otomatis bila frame lambat; saat inti tersembunyi hanya 1 dari 3 frame dirender; render berhenti saat tab tersembunyi.
 
 ## TODO pemilik
 
