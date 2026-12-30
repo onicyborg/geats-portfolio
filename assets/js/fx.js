@@ -1,4 +1,4 @@
-// Interaction layer: cursor, magnetic elements, text effects, reveals, tilt, counters.
+// Interaction layer: cursor, magnetic elements, text effects, reveals, portrait reveal, counters.
 import { t } from './i18n.js';
 
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -131,22 +131,47 @@ export function initCounters() {
   document.querySelectorAll('[data-count]').forEach(el => observer.observe(el));
 }
 
-/* ---------- 3D tilt + spotlight ---------- */
-export function initTilt(root = document) {
-  if (!finePointer.matches || reducedMotion.matches) return;
-  root.querySelectorAll('[data-tilt]').forEach(element => {
-    element.addEventListener('pointermove', event => {
-      const r = element.getBoundingClientRect();
-      const px = (event.clientX - r.left) / r.width, py = (event.clientY - r.top) / r.height;
-      element.style.setProperty('--rx', `${(0.5 - py) * 14}deg`);
-      element.style.setProperty('--ry', `${(px - 0.5) * 18}deg`);
-      element.style.setProperty('--gx', `${px * 100}%`);
-      element.style.setProperty('--gy', `${py * 100}%`);
-      element.classList.add('is-tilting');
+/* ---------- henshin: a soft blob around the pointer reveals the suit under the portrait ---------- */
+export function initHenshin(element) {
+  if (!element) return;
+  const lags = [20, 9, 5]; // follow speed of each blob, per second
+  const trail = lags.map(() => ({ x: 0, y: 0 }));
+  const pointer = { x: 0, y: 0 };
+  let radius = 0, hovering = false, full = false, running = false, last = 0;
+  const place = event => {
+    const r = element.getBoundingClientRect();
+    // Keyboard clicks have no position, so the change starts from the belt.
+    const fromKeyboard = event.type === 'click' && event.detail === 0;
+    pointer.x = fromKeyboard ? r.width / 2 : event.clientX - r.left;
+    pointer.y = fromKeyboard ? r.height * 0.44 : event.clientY - r.top;
+    if (radius < 1) trail.forEach(point => Object.assign(point, pointer));
+  };
+  const ease = (speed, dt) => (reducedMotion.matches ? 1 : 1 - Math.exp(-speed * dt));
+  const frame = now => {
+    // A frame's timestamp can be older than the pointer event that woke it, so dt is kept from going negative:
+    // a negative radius is invalid CSS and would drop the mask, flashing the whole suit.
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now;
+    const target = full ? element.offsetHeight * 1.7 : hovering ? element.offsetWidth * 0.42 : 0;
+    radius += (target - radius) * ease(full ? 4 : 7, dt);
+    trail.forEach((point, i) => {
+      const step = ease(lags[i], dt);
+      point.x += (pointer.x - point.x) * step; point.y += (pointer.y - point.y) * step;
+      element.style.setProperty(`--x${i}`, `${point.x.toFixed(1)}px`); element.style.setProperty(`--y${i}`, `${point.y.toFixed(1)}px`);
     });
-    element.addEventListener('pointerleave', () => { element.classList.remove('is-tilting'); element.style.setProperty('--rx', '0deg'); element.style.setProperty('--ry', '0deg'); });
-  });
+    if (!target && radius < 0.5) radius = 0;
+    element.style.setProperty('--r', `${Math.max(0, radius).toFixed(1)}px`);
+    const moving = trail.some(point => Math.hypot(pointer.x - point.x, pointer.y - point.y) > 0.3);
+    running = moving || Math.abs(target - radius) > 0.5;
+    if (running) requestAnimationFrame(frame);
+  };
+  const wake = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+  element.addEventListener('pointerenter', event => { if (event.pointerType === 'touch') return; place(event); hovering = true; wake(); });
+  element.addEventListener('pointermove', event => { if (event.pointerType === 'touch') return; place(event); wake(); });
+  element.addEventListener('pointerleave', () => { hovering = false; wake(); });
+  element.addEventListener('click', event => { place(event); full = !full; element.setAttribute('aria-pressed', String(full)); wake(); });
 }
+
+/* ---------- spotlight ---------- */
 export function initSpotlight(selector) {
   if (!finePointer.matches) return;
   document.querySelectorAll(selector).forEach(element => {

@@ -16,9 +16,12 @@ Deploy di Vercel sebagai situs statis, tanpa build command, dengan root reposito
 
 - `index.html`: struktur halaman, metadata, dialog proyek dan lightbox.
 - `assets/css/styles.css`: token warna (void black, lime, violet, ice), tipografi Syne / Instrument Sans / Geist Mono, layout pinned, responsif, reduced motion, fallback tanpa WebGL.
-- `assets/js/main.js`: render konten, orkestrasi scroll (hero, anatomy, proyek horizontal, timeline), modal, loader, boot scene.
-- `assets/js/core-scene.js`: "System Core" three.js: enam lapisan (Infra, Data, Backend, Real-time, Interface, Quality) yang dirakit saat load dan meledak (exploded view) saat scroll, dengan bloom, starfield, grid lantai, spine data, dan callout HTML.
-- `assets/js/fx.js`: cursor kustom, elemen magnetik, split text, scramble, reveal, counter, tilt 3D, spotlight, jam lokal, smooth scroll Lenis (CDN, opsional).
+- `assets/js/main.js`: render konten, orkestrasi scroll (hero, proyek horizontal, timeline), modal, loader, boot scene.
+- `assets/js/core-scene.js`: laptop three.js yang dirakit saat load, menyebar menjadi komponen saat hero di-scroll, lalu menyatu kembali di Contact. Arah sebar tiap komponen diatur lewat `S(x, y, z, rx, ry, rz)`.
+- `assets/js/tech-icons.js`: peta nama teknologi ke file di `assets/icons/`. Teknologi baru: tambahkan SVG dan satu baris di peta ini.
+- `assets/icons/`: logo dari Devicon dan Simple Icons, ikon konsep dari Lucide (warna beberapa ikon disesuaikan untuk latar gelap).
+- `assets/about/`: `fauzi.webp` dan `geats.webp`, foto tanpa latar dengan ukuran dan posisi yang sama (592 × 1504) agar efek reveal tepat bertumpuk.
+- `assets/js/fx.js`: cursor kustom, elemen magnetik, split text, scramble, reveal, counter, efek henshin (hover membuka area Geats, klik/ketuk mengubah penuh), spotlight, jam lokal, smooth scroll Lenis (CDN, opsional).
 - `assets/js/i18n.js` + `assets/js/i18n-v2.js`: kamus EN/ID; `i18n-v2.js` berisi teks redesign.
 - `assets/js/projects-data.js`: satu sumber data kartu dan modal proyek.
 - `assets/projects/<slug>/`: tiga slot screenshot tiap proyek; `01.webp` juga menjadi cover kartu.
@@ -58,11 +61,11 @@ Deep link contoh: `/#project=finance-workspace-api`. Modal mendukung Tab/Shift+T
 
 ## Arah desain (redesign imersif)
 
-Konsep "Anatomy of a System": inti 3D yang mewakili stack kerja Fauzi. Loader merakit sistem, hero menampilkan inti utuh, section Anatomy (pinned) membongkarnya lapis demi lapis dengan kamera yang mengorbit dan panel penjelasan per lapisan. Inti lalu mengecil hingga hilang selama section konten dan kembali di Contact.
+Hero menampilkan laptop 3D utuh. Saat di-scroll, hero tetap di tempat sementara laptop terlepas dan komponennya menyebar ke seluruh layar, lalu keluar dari layar ketika About masuk. Di Contact semua komponen menyatu kembali. About menampilkan foto satu badan yang berubah menjadi Kamen Rider Geats Mark IX mengikuti kursor.
 
 - Proyek tampil sebagai galeri horizontal pinned dengan kartu berperspektif 3D (desktop ≥1025px); di layar kecil menjadi daftar vertikal.
-- Reduced motion: tanpa loader animasi, tanpa smooth scroll, tanpa animasi idle; exploded view tetap mengikuti scroll.
-- WebGL tidak tersedia, kehilangan context, atau perangkat ≤2 core / ≤2 GB: latar gradien statis dan lapisan Anatomy tampil sebagai daftar kartu.
+- Reduced motion: tanpa loader animasi, tanpa smooth scroll, tanpa animasi idle, dan laptop tidak menyebar.
+- WebGL tidak tersedia, kehilangan context, atau perangkat ≤2 core / ≤2 GB: latar gradien statis dan hero tidak di-pin.
 - Ringan: tanpa postprocessing/bloom, glow redup tanpa clipping, MeshStandardMaterial, 600 bintang (260 mobile), tanpa grain dan backdrop blur. Pixel ratio dibatasi (1.5 desktop, 1.25 mobile) dan turun otomatis bila frame lambat; saat inti tersembunyi hanya 1 dari 3 frame dirender; render berhenti saat tab tersembunyi.
 
 ## TODO pemilik

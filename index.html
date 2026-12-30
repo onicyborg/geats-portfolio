@@ -47,7 +47,6 @@
   <header class="site-header">
     <a class="wordmark" href="#hero" data-i18n-aria="nav.home" aria-label="Akhmad Fauzi, home" data-magnetic>geats<span aria-hidden="true">.</span></a>
     <nav id="navigation" data-i18n-aria="nav.main" aria-label="Main navigation">
-      <a href="#anatomy" data-i18n="nav.system">System</a>
       <a href="#about" data-i18n="nav.about">About</a>
       <a href="#projects" data-i18n="nav.projects">Projects</a>
       <a href="#experience" data-i18n="nav.experience">Experience</a>
@@ -64,6 +63,7 @@
   <main id="main" tabindex="-1">
     <!-- 00 / Hero -->
     <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="hero-stage">
       <div class="hero-inner">
         <p class="eyebrow mono"><span class="pulse" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Available for work · Depok, Indonesia</span></p>
         <h1 id="hero-title" class="hero-title">
@@ -83,66 +83,58 @@
         <div class="hud-block"><span>LOCAL</span><b id="local-time">--:--</b></div>
         <div class="hud-block"><span>BUILD</span><b>v3.0 / 2026</b></div>
       </div>
-      <a class="scroll-cue mono" href="#anatomy"><span class="scroll-cue-line" aria-hidden="true"></span><span data-i18n="hero.scroll">Scroll to take the laptop apart</span></a>
-    </section>
-
-    <!-- 01 / Anatomy: scroll-driven exploded view -->
-    <section id="anatomy" class="anatomy" aria-labelledby="anatomy-title">
-      <div class="anatomy-sticky">
-        <div class="anatomy-head">
-          <p class="section-index mono"><span>01</span><span data-i18n="nav.system">System</span></p>
-          <h2 id="anatomy-title" class="display-md" data-i18n="anatomy.heading">Anatomy of a system</h2>
-          <p class="anatomy-sub" data-i18n="anatomy.sub">Every product I ship is a machine of parts. Scroll to take my laptop apart.</p>
-        </div>
-        <div id="anatomy-panel" class="anatomy-panel"></div>
-        <div id="callouts" class="callouts" aria-hidden="true"></div>
-        <p class="anatomy-hint mono" aria-hidden="true"><span id="explode-readout">EXPLODE 000%</span><span id="layer-readout">LAYER --/06</span></p>
+      <a class="scroll-cue mono" href="#about"><span class="scroll-cue-line" aria-hidden="true"></span><span data-i18n="hero.scroll">Scroll to take the laptop apart</span></a>
       </div>
     </section>
 
-    <!-- 02 / About -->
+    <!-- 01 / About: portrait with a hover reveal -->
     <section id="about" class="section about" aria-labelledby="about-title">
       <div class="container">
-        <p class="section-index mono reveal"><span>02</span><span data-i18n="nav.about">About</span></p>
+        <p class="section-index mono reveal"><span>01</span><span data-i18n="nav.about">About</span></p>
         <div class="about-grid">
-          <div class="portrait-wrap reveal">
-            <div class="portrait" data-tilt>
-              <img src="ace.jpeg" alt="Akhmad Fauzi" width="1086" height="1448" loading="lazy">
-              <span class="portrait-glare" aria-hidden="true"></span>
-              <div class="portrait-tag mono"><span>AF-2026-0001</span><span>@onicyborg</span></div>
-              <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-            </div>
+          <div class="about-intro">
+            <h2 id="about-title" class="about-name reveal"><span class="about-hi" data-i18n="about.hi">Hi, I'm</span> <span>Akhmad</span> <span>Fauzi</span></h2>
+            <p class="about-lead reveal" data-i18n="about.heading">Backend depth, full-stack reach, and a tester's instinct.</p>
+            <a href="CV-Akhmad Fauzi.pdf" download="CV-Akhmad-Fauzi.pdf" class="button primary reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg><span data-i18n="hero.btnCV">Download CV</span></a>
+          </div>
+          <div class="henshin-wrap reveal">
+            <button type="button" id="henshin" class="henshin" aria-pressed="false" data-i18n-aria="about.figure" aria-label="Akhmad Fauzi. Press to transform into Kamen Rider Geats">
+              <span class="henshin-glow" aria-hidden="true"></span>
+              <img class="henshin-base" src="assets/about/fauzi.webp" alt="" width="592" height="1504" loading="lazy" draggable="false">
+              <img class="henshin-suit" src="assets/about/geats.webp" alt="" width="592" height="1504" loading="lazy" draggable="false">
+            </button>
+            <p class="henshin-hint mono" aria-hidden="true"><span class="for-hover" data-i18n="about.hintHover">Hover to reveal · click to transform</span><span class="for-touch" data-i18n="about.hintTouch">Tap to transform</span></p>
           </div>
           <div class="about-copy">
-            <h2 id="about-title" class="display-md reveal-words" data-i18n="about.heading">Backend depth, full-stack reach, and a tester's instinct.</h2>
             <p class="about-text reveal" data-i18n="about.text">I'm Akhmad Fauzi, also known as Fauzi. I build production systems with NestJS, Laravel and Next.js: multi-tenant platforms, payment flows, real-time collaboration, and AI-backed features. My background in quality assurance means I design for failure first, documenting every contract and testing every path before it reaches users.</p>
-            <dl class="stats">
-              <div class="stat reveal"><dt data-i18n="stats.years">Years building</dt><dd><span data-count="3">0</span><sup>+</sup></dd></div>
-              <div class="stat reveal"><dt data-i18n="stats.projects">Featured projects</dt><dd><span data-count="7">0</span></dd></div>
-              <div class="stat reveal"><dt data-i18n="stats.hki">Registered IP (HKI)</dt><dd><span data-count="3">0</span></dd></div>
-              <div class="stat reveal"><dt data-i18n="stats.gpa">GPA · Cum Laude</dt><dd><span data-count="3.73" data-decimals="2">0</span></dd></div>
-            </dl>
+            <a href="#projects" class="button ghost reveal"><span data-i18n="hero.btnProjects">View Projects</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
           </div>
         </div>
+        <dl class="stats">
+          <div class="stat reveal"><dt data-i18n="stats.years">Years building</dt><dd><span data-count="3">0</span><sup>+</sup></dd></div>
+          <div class="stat reveal"><dt data-i18n="stats.projects">Featured projects</dt><dd><span data-count="7">0</span></dd></div>
+          <div class="stat reveal"><dt data-i18n="stats.hki">Registered IP (HKI)</dt><dd><span data-count="3">0</span></dd></div>
+          <div class="stat reveal"><dt data-i18n="stats.gpa">GPA · Cum Laude</dt><dd><span data-count="3.73" data-decimals="2">0</span></dd></div>
+        </dl>
       </div>
     </section>
 
-    <!-- 03 / Skills marquee -->
+    <!-- 02 / Skills marquee -->
     <section id="skills" class="section skills" aria-labelledby="skills-title">
       <div class="container">
-        <p class="section-index mono reveal"><span>03</span><span data-i18n="nav.skills">Skills</span></p>
-        <h2 id="skills-title" class="display-md reveal-words" data-i18n="skills.heading2">The toolkit, in constant rotation.</h2>
+        <p class="section-index mono reveal"><span>02</span><span data-i18n="nav.skills">Skills</span></p>
+        <h2 id="skills-title" class="display-md reveal-words" data-i18n="skills.heading2">The tech stack I build with.</h2>
       </div>
       <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-a"></div></div>
       <div class="marquee reverse" aria-hidden="true"><div class="marquee-track" id="marquee-b"></div></div>
       <div class="container"><div id="skills-grid" class="skills-grid"></div></div>
     </section>
 
-    <!-- 04 / Projects: pinned horizontal gallery -->
+    <!-- 03 / Projects: pinned horizontal gallery -->
     <section id="projects" class="projects" aria-labelledby="projects-title">
       <div class="projects-sticky">
         <div class="projects-head container">
-          <p class="section-index mono"><span>04</span><span data-i18n="nav.projects">Projects</span></p>
+          <p class="section-index mono"><span>03</span><span data-i18n="nav.projects">Projects</span></p>
           <h2 id="projects-title" class="display-md" data-i18n="projects.heading">Selected Work</h2>
           <p class="projects-counter mono" aria-hidden="true"><span id="projects-current">01</span> / <span id="projects-total">06</span></p>
         </div>
@@ -151,10 +143,10 @@
       </div>
     </section>
 
-    <!-- 05 / Experience -->
+    <!-- 04 / Experience -->
     <section id="experience" class="section experience" aria-labelledby="experience-title">
       <div class="container">
-        <p class="section-index mono reveal"><span>05</span><span data-i18n="nav.experience">Experience</span></p>
+        <p class="section-index mono reveal"><span>04</span><span data-i18n="nav.experience">Experience</span></p>
         <h2 id="experience-title" class="display-md reveal-words" data-i18n="exp.heading">Career Track Record</h2>
         <div class="timeline-wrap">
           <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
@@ -163,19 +155,19 @@
       </div>
     </section>
 
-    <!-- 06 / Services -->
+    <!-- 05 / Services -->
     <section id="services" class="section services" aria-labelledby="services-title">
       <div class="container">
-        <p class="section-index mono reveal"><span>06</span><span data-i18n="nav.services">Services</span></p>
+        <p class="section-index mono reveal"><span>05</span><span data-i18n="nav.services">Services</span></p>
         <h2 id="services-title" class="display-md reveal-words" data-i18n="services.heading">Freelance Services</h2>
         <div id="services-list" class="services-list"></div>
       </div>
     </section>
 
-    <!-- 07 / Contact -->
+    <!-- 06 / Contact -->
     <section id="contact" class="contact" aria-labelledby="contact-title">
       <div class="container contact-inner">
-        <p class="section-index mono reveal"><span>07</span><span data-i18n="nav.contact">Contact</span></p>
+        <p class="section-index mono reveal"><span>06</span><span data-i18n="nav.contact">Contact</span></p>
         <h2 id="contact-title" class="contact-title reveal-words" data-i18n="contact.big">Let's build something that scales.</h2>
         <a class="contact-email" href="mailto:akhmadfauzy40@gmail.com" data-magnetic data-cursor="mail"><span>akhmadfauzy40@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
         <div class="contact-links">
@@ -186,7 +178,7 @@
         </div>
       </div>
     </section>
-    <noscript><p class="container noscript">Enable JavaScript for the projects, experience, and interactive system view. You can also download the CV. / Aktifkan JavaScript untuk melihat proyek, pengalaman, dan tampilan sistem interaktif.</p></noscript>
+    <noscript><p class="container noscript">Enable JavaScript for the projects, experience, and interactive 3D scene. You can also download the CV. / Aktifkan JavaScript untuk melihat proyek, pengalaman, dan tampilan 3D interaktif.</p></noscript>
   </main>
 
   <footer class="site-footer">

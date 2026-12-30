@@ -1,6 +1,7 @@
 import { PROJECTS } from './projects-data.js';
 import { getLanguage, setLanguage, t, translate } from './i18n.js';
-import { initCursor, initMagnetic, splitLetters, splitWords, initRoleCycle, initReveals, initCounters, initTilt, initSpotlight, initClock, initSmoothScroll, reducedMotion } from './fx.js';
+import { icon } from './tech-icons.js';
+import { initCursor, initMagnetic, splitLetters, splitWords, initRoleCycle, initReveals, initCounters, initHenshin, initSpotlight, initClock, initSmoothScroll, reducedMotion } from './fx.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -8,6 +9,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;
 const copy = (key, tag = 'span', attrs = '') => `<${tag} data-i18n="${key}" ${attrs}>${escape(t(key))}</${tag}>`;
 const tags = keys => keys.map(key => copy(key, 'li')).join('');
 const tech = items => items.map(item => `<li>${escape(item)}</li>`).join('');
+const iconChips = items => items.map(item => `<li>${icon(item)}${item.startsWith('tag.') ? copy(item) : `<span>${escape(item)}</span>`}</li>`).join('');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
 const pad = n => String(n).padStart(2, '0');
@@ -15,35 +17,16 @@ const pad = n => String(n).padStart(2, '0');
 /* =========================================================
    Content
    ========================================================= */
-const LAYER_IDS = ['infra', 'data', 'backend', 'realtime', 'interface', 'quality'];
-const STORY = ['interface', 'realtime', 'backend', 'data', 'infra', 'quality'];
-const LAYER_TECH = {
-  interface: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Flutter'],
-  realtime: ['Socket.IO', 'WebSocket', 'Redis'],
-  backend: ['NestJS', 'Laravel', 'Express', 'Go (Gin)', 'FastAPI', 'Swagger/OpenAPI'],
-  data: ['PostgreSQL', 'MySQL', 'Prisma', 'SQL Server', 'Redis'],
-  infra: ['Docker', 'Nginx', 'GitHub Actions', 'Linux', 'Midtrans', 'Cloudflare R2'],
-  quality: ['Automation', 'Regression', 'API Testing', 'Burp Suite', 'Jest', 'Pytest'],
-};
-$('#anatomy-panel').innerHTML = STORY.map((id, i) => `
-  <article class="layer-card" data-layer="${id}">
-    <p class="layer-index mono"><span>${pad(i + 1)} / 06 · ${copy(`part.${id}`)}</span><span class="layer-name">${copy(`layer.${id}.name`)}</span></p>
-    ${copy(`layer.${id}.title`, 'h3')}
-    ${copy(`layer.${id}.desc`, 'p')}
-    <ul class="chips">${tech(LAYER_TECH[id])}</ul>
-  </article>`).join('');
-$('#callouts').innerHTML = LAYER_IDS.map(id => `<div class="callout" data-layer="${id}"><span class="callout-line"></span><span class="callout-label mono"><b>${pad(STORY.indexOf(id) + 1)}</b>${copy(`part.${id}`)}<i>${copy(`layer.${id}.name`)}</i></span></div>`).join('');
-
 const skills = [
   ['skills.core', ['NestJS', 'Laravel (PHP)', 'Express', 'Go (Gin)', 'Node.js', 'REST API', 'WebSocket', 'Redis']],
   ['skills.system', ['Next.js', 'React.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Flutter', 'Dart']],
-  ['skills.database', ['PostgreSQL', 'MySQL', 'SQL Server', 'Prisma', 'Firebase', 'Swagger/OpenAPI', 'Postman']],
+  ['skills.database', ['PostgreSQL', 'MySQL', 'SQL Server', 'Prisma', 'Firebase', 'Swagger / OpenAPI', 'Postman']],
   ['skills.workflow', ['JWT', 'RBAC', 'OAuth2', 'Burp Suite', 'Automation Testing', 'Regression Testing', 'API Testing']],
   ['skills.special', ['Docker', 'GitHub Actions', 'Nginx', 'Apache', 'Linux Server Admin']],
   ['skills.mobileTitle', ['Git', 'DBeaver', 'Agile/Scrum', 'Code Review', 'System Design', 'Technical Documentation']],
 ];
-$('#skills-grid').innerHTML = skills.map(([title, tools], i) => `<article class="skill-card reveal" style="--d:${i * 70}ms"><span class="skill-num mono">${pad(i + 1)}</span>${copy(title, 'h3')}<ul>${tech(tools)}</ul></article>`).join('');
-const marqueeItems = (list) => list.map(item => `<span>${escape(item)}</span><i>✦</i>`).join('');
+$('#skills-grid').innerHTML = skills.map(([title, tools], i) => `<article class="skill-card reveal" style="--d:${i * 70}ms"><span class="skill-num mono">${pad(i + 1)}</span>${copy(title, 'h3')}<ul class="tech-list">${iconChips(tools)}</ul></article>`).join('');
+const marqueeItems = (list) => list.map(item => `<span>${icon(item)}<b>${escape(item)}</b></span><i>✦</i>`).join('');
 const allTools = ['NestJS', 'Laravel', 'Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Prisma', 'Socket.IO', 'Docker', 'FastAPI'];
 const allTools2 = ['Go', 'MySQL', 'Redis', 'Nginx', 'GitHub Actions', 'Swagger', 'Burp Suite', 'Flutter', 'Midtrans', 'Tailwind CSS'];
 $('#marquee-a').innerHTML = marqueeItems(allTools).repeat(3);
@@ -54,7 +37,7 @@ $('#services-list').innerHTML = [
   ['NestJS', 'Laravel', 'Go', 'MySQL', 'PostgreSQL'],
   ['Flutter', 'Dart', 'tag.cross'],
   ['tag.bugFix', 'tag.integration', 'tag.architecture'],
-].map((tools, i) => `<article class="service-row reveal"><span class="service-num mono">${['A', 'B', 'C', 'D'][i]}</span>${copy(`svc${i + 1}.title`, 'h3')}<div class="service-body">${copy(`svc${i + 1}.desc`, 'p')}<ul class="chips">${tools.map(tool => tool.startsWith('tag.') ? copy(tool, 'li') : `<li>${tool}</li>`).join('')}</ul></div><span class="service-arrow" aria-hidden="true">${arrow}</span></article>`).join('');
+].map((tools, i) => `<article class="service-row reveal"><span class="service-num mono">${['A', 'B', 'C', 'D'][i]}</span>${copy(`svc${i + 1}.title`, 'h3')}<div class="service-body">${copy(`svc${i + 1}.desc`, 'p')}<ul class="chips icon-chips">${iconChips(tools)}</ul></div><span class="service-arrow" aria-hidden="true">${arrow}</span></article>`).join('');
 
 $('#timeline').innerHTML = [
   ['Papanclip', 'role.fullstack', 'exp.current', 'exp.team'],
@@ -225,14 +208,11 @@ window.addEventListener('hashchange', syncHash);
 /* =========================================================
    Scroll orchestration
    ========================================================= */
-const sections = { hero: $('#hero'), anatomy: $('#anatomy'), about: $('#about'), projects: $('#projects'), experience: $('#experience'), contact: $('#contact') };
-const callouts = $$('.callout');
-const calloutById = Object.fromEntries(callouts.map(el => [el.dataset.layer, el]));
-const layerCards = $$('.layer-card');
+const sections = { hero: $('#hero'), about: $('#about'), projects: $('#projects'), experience: $('#experience'), contact: $('#contact') };
 const projectsTrack = $('#projects-track');
 const projectCards = $$('.project-card');
 const wideLayout = matchMedia('(min-width: 1025px)');
-let scene = null, viewportH = innerHeight, projectsDistance = 0, currentLayer = null, lastProjectIndex = -1;
+let scene = null, viewportH = innerHeight, projectsDistance = 0, lastProjectIndex = -1;
 
 function progressThrough(element) {
   const r = element.getBoundingClientRect();
@@ -253,28 +233,15 @@ function layoutProjects() {
     projectCards.forEach(card => card.style.removeProperty('transform'));
   }
 }
-function setActiveLayer(id) {
-  if (id === currentLayer) return;
-  currentLayer = id;
-  layerCards.forEach(card => card.classList.toggle('is-active', card.dataset.layer === id));
-  callouts.forEach(callout => callout.classList.toggle('is-active', callout.dataset.layer === id));
-  $('#layer-readout').textContent = `LAYER ${id ? pad(STORY.indexOf(id) + 1) : '--'}/06`;
-}
-
 function onScroll() {
-  const hero = clamp(-sections.hero.getBoundingClientRect().top / sections.hero.offsetHeight);
-  const anatomy = progressThrough(sections.anatomy);
-  const anatomyRect = sections.anatomy.getBoundingClientRect();
-  const after = clamp((viewportH - anatomyRect.bottom) / viewportH);
+  const hero = progressThrough(sections.hero);
+  const after = clamp((viewportH - sections.hero.getBoundingClientRect().bottom) / viewportH);
   const contactRect = sections.contact.getBoundingClientRect();
   const contact = clamp((viewportH * 0.75 - contactRect.top) / (viewportH * 0.6));
-  scene?.setScroll({ hero, anatomy, after, contact });
-  document.body.classList.toggle('in-anatomy', anatomy > 0.0 && anatomy < 1 && anatomyRect.top <= 0);
+  scene?.setScroll({ hero, after, contact });
+  sections.hero.style.setProperty('--h', hero.toFixed(4));
+  document.body.classList.toggle('hero-gone', hero > 0.4);
   document.body.classList.toggle('is-scrolled', scrollY > 40);
-
-  const active = anatomy > 0.19 && anatomy < 0.9 ? STORY[Math.min(5, Math.floor(((anatomy - 0.19) / 0.71) * 6))] : null;
-  setActiveLayer(active);
-  sections.anatomy.style.setProperty('--a', anatomy.toFixed(4));
 
   // Horizontal projects
   if (projectsDistance > 0) {
@@ -302,17 +269,6 @@ function requestScroll() { if (!ticking) { ticking = true; requestAnimationFrame
 addEventListener('scroll', requestScroll, { passive: true });
 addEventListener('resize', () => { layoutProjects(); requestScroll(); });
 
-function onSceneFrame({ anchors, explode }) {
-  $('#explode-readout').textContent = `EXPLODE ${String(Math.round(explode * 100)).padStart(3, '0')}%`;
-  const show = explode > 0.55;
-  anchors.forEach(anchor => {
-    const el = calloutById[anchor.id];
-    if (!el) return;
-    el.style.transform = `translate3d(${anchor.x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
-    el.classList.toggle('is-visible', show && anchor.visible);
-  });
-}
-
 /* =========================================================
    Boot: loader + scene
    ========================================================= */
@@ -324,7 +280,7 @@ async function startScene() {
   if (lowPower || !webglAvailable()) throw new Error('webgl-unavailable');
   const { createCoreScene } = await import('./core-scene.js');
   return createCoreScene({
-    canvas: $('#webgl'), onFrame: onSceneFrame, mobile: innerWidth < 800, reducedMotion: reducedMotion.matches,
+    canvas: $('#webgl'), mobile: innerWidth < 800, reducedMotion: reducedMotion.matches,
     onFail: () => { scene = null; document.documentElement.classList.add('no-webgl'); },
   });
 }
@@ -367,7 +323,7 @@ async function boot() {
   layoutProjects();
   onScroll();
 
-  initReveals(); initCounters(); initCursor(); initMagnetic(); initTilt(); initSpotlight('.skill-card, .service-row');
+  initReveals(); initCounters(); initCursor(); initMagnetic(); initHenshin($('#henshin')); initSpotlight('.skill-card, .service-row');
   initClock($('#local-time'));
   initRoleCycle($('#role-cycle'), ['role.fullstack', 'role.backend', 'role.qa']);
   lenis = await initSmoothScroll();

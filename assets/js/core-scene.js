@@ -1,11 +1,8 @@
-// Gaming laptop (Strix G16 style, no logos): assembles on load, explodes into its components on scroll.
-// Each labelled component stands for one layer of the stack (see LAYER_IDS / i18n "part.*").
+// Gaming laptop (Strix G16 style, no logos): assembles on load, scatters into its components while the hero
+// scrolls away, and comes back together for the contact section.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-
-export const LAYER_IDS = ['quality', 'infra', 'backend', 'data', 'realtime', 'interface']; // bottom to top
-export const STORY = ['interface', 'realtime', 'backend', 'data', 'infra', 'quality'];
 
 const LIME = new THREE.Color('#c8ff4d');
 const ICE = new THREE.Color('#7fe7ff');
@@ -115,6 +112,9 @@ function drawScreen(ctx, w, h) {
 }
 
 /* ---------- component groups ---------- */
+// Where a component drifts to: a point around the laptop's centre plus the extra tumble it picks up.
+const S = (x, y, z, rx, ry, rz) => ({ position: V(x, y, z), turn: V(rx, ry, rz), phase: rand() * 6.28 });
+
 class Layer {
   constructor(id, assembled, exploded) {
     this.id = id;
@@ -123,14 +123,12 @@ class Layer {
     this.ra = new THREE.Euler(); this.re = new THREE.Euler();
     this.parts = [];
     this.tickers = [];
-    this.focus = 0;
-    this.anchor = new THREE.Object3D();
-    this.group.add(this.anchor);
+    this.scatter = null; // whole-group scatter, for groups that travel as one piece
   }
   part(object, a, e, extra = {}) {
     object.position.copy(a);
     (extra.parent ?? this.group).add(object);
-    this.parts.push({ object, a: a.clone(), e: e.clone(), ra: extra.ra ?? object.rotation.clone(), re: extra.re ?? object.rotation.clone(), delay: extra.delay ?? 0 });
+    this.parts.push({ object, a: a.clone(), e: e.clone(), ra: extra.ra ?? object.rotation.clone(), re: extra.re ?? object.rotation.clone(), delay: extra.delay ?? 0, scatter: extra.s ?? null });
     return object;
   }
   apply(k) {
@@ -172,6 +170,7 @@ function slats(group, material, count, { x0, x1, y, z, w, h, d, axis = 'x' }) {
 
 function buildQuality(m) { // chassis: bottom case, rear exhaust bumper, light bar, feet
   const L = new Layer('quality', V(0, 0, 0), V(0, -1.6, 0.08));
+  L.scatter = S(-3.3, -1.5, -1.6, 0.55, 0.5, -0.3);
   L.group.add(mesh(box(W, CASE_H, D, 0.04), m.alu, 0, CASE_H / 2, 0));
   // Rear bumper with large exhaust grilles behind the hinge.
   L.group.add(mesh(box(2.7, 0.085, 0.16, 0.02), m.aluDark, 0, 0.05, -D / 2 - 0.07));
@@ -187,7 +186,6 @@ function buildQuality(m) { // chassis: bottom case, rear exhaust bumper, light b
   L.group.add(mesh(box(2.6, 0.02, 0.06, 0.01), m.black, 0, -0.008, D / 2 - 0.16));
   L.group.add(mesh(box(2.6, 0.02, 0.06, 0.01), m.black, 0, -0.008, -D / 2 + 0.14));
   L.tickers.push((time, dt) => { tickRgb(dt); bar.color.copy(rgb.color).multiplyScalar(0.75); });
-  L.anchor.position.set(1.45, 0.05, 0.9);
   return L;
 }
 
@@ -217,10 +215,9 @@ function buildInfra(m) { // battery + two fans
   const label = labelPlane(['LI-ION POLYMER', '15.48V · 90Wh'], 1.1, 0.26);
   label.position.set(-0.55, 0.0462, 0.05);
   battery.add(label);
-  L.part(battery, V(0, 0, 0.6), V(0, 0, 0.76));
-  L.part(makeFan(m, L), V(-1.18, 0.004, -0.66), V(-1.55, 0.32, -0.75));
-  L.part(makeFan(m, L), V(1.18, 0.004, -0.66), V(1.55, 0.32, -0.75));
-  L.anchor.position.set(1.1, 0.05, 0.65);
+  L.part(battery, V(0, 0, 0.6), V(0, 0, 0.76), { s: S(0.9, -2.5, 0.8, 0.7, -0.5, 0.25) });
+  L.part(makeFan(m, L), V(-1.18, 0.004, -0.66), V(-1.55, 0.32, -0.75), { s: S(-5.3, 0.3, 0.6, 1.0, 0.2, 0.6) });
+  L.part(makeFan(m, L), V(1.18, 0.004, -0.66), V(1.55, 0.32, -0.75), { s: S(5.2, 2.3, 0.2, 0.9, -0.4, -0.5) });
   return L;
 }
 
@@ -231,7 +228,7 @@ function buildBackend(m) { // logic board with CPU, GPU and VRAM, plus the share
   [[-0.72, 0.16, 0.12, 0.3], [0.62, 0.12, 0.14, 0.32], [-0.3, 0.1, 0.1, 0.36], [0.76, 0.1, 0.16, -0.36]]
     .forEach(([x, w, d, z]) => board.add(mesh(box(w, 0.012, d, 0.004), m.chip, x, 0.024, z)));
   for (let i = 0; i < 10; i++) board.add(mesh(new THREE.BoxGeometry(0.03, 0.01, 0.015), m.gold, -0.75 + i * 0.165, 0.022, 0.44));
-  L.part(board, V(0, 0, -0.56), V(0, 0, -0.56));
+  L.part(board, V(0, 0, -0.56), V(0, 0, -0.56), { s: S(-0.7, 2.5, -0.4, 0.95, 0.35, 0.2) });
   const chip = (label, accent, x, vram) => {
     const g = new THREE.Group();
     g.add(mesh(box(0.34, 0.012, 0.34, 0.004), m.pcbDark, 0, 0.006, 0));
@@ -241,8 +238,8 @@ function buildBackend(m) { // logic board with CPU, GPU and VRAM, plus the share
     if (vram) [[-0.25, -0.1], [-0.25, 0.1], [0.25, -0.1], [0.25, 0.1]].forEach(([dx, dz]) => g.add(mesh(box(0.1, 0.01, 0.1, 0.003), m.chip, dx, 0.005, dz)));
     return g;
   };
-  const cpu = L.part(chip('13th Gen HX', '#7fe7ff', -0.42, false), V(-0.42, 0.018, -0.78), V(-0.42, 0.32, -0.78), { delay: 0.05 });
-  L.part(chip('RTX 4050', '#c8ff4d', 0.3, true), V(0.3, 0.018, -0.78), V(0.3, 0.32, -0.78), { delay: 0.08 });
+  L.part(chip('13th Gen HX', '#7fe7ff', -0.42, false), V(-0.42, 0.018, -0.78), V(-0.42, 0.32, -0.78), { delay: 0.05, s: S(-1.5, 0.35, 2.4, 0.9, 0.5, -0.4) });
+  L.part(chip('RTX 4050', '#c8ff4d', 0.3, true), V(0.3, 0.018, -0.78), V(0.3, 0.32, -0.78), { delay: 0.08, s: S(1.0, -0.5, 2.6, 0.8, -0.6, 0.35) });
   const cooler = new THREE.Group();
   cooler.add(mesh(box(0.3, 0.02, 0.3, 0.006), m.copper, -0.42, 0, 0));
   cooler.add(mesh(box(0.3, 0.02, 0.3, 0.006), m.copper, 0.3, 0, 0));
@@ -252,9 +249,7 @@ function buildBackend(m) { // logic board with CPU, GPU and VRAM, plus the share
     cooler.add(pipe);
   });
   [-1, 1].forEach(side => slats(cooler, m.copper, 14, { x0: side * 0.95, x1: side * 1.42, y: 0.03, z: -0.27, w: 0.008, h: 0.06, d: 0.12 }));
-  L.part(cooler, V(0, 0.045, -0.78), V(0, 0.62, -0.78), { delay: 0.1 });
-  L.anchor.position.set(-0.42, 0.05, -0.78);
-  L.anchorPart = cpu;
+  L.part(cooler, V(0, 0.045, -0.78), V(0, 0.62, -0.78), { delay: 0.1, s: S(1.9, 3.0, -1.6, 0.5, 0.3, -0.35) });
   return L;
 }
 
@@ -268,7 +263,7 @@ function buildData(m) { // two SO-DIMM sticks + M.2 SSD
     const label = labelPlane(['DDR5 8GB', '4800 MT/s'], 0.34, 0.08, '#7fe7ff');
     label.position.set(0.24, 0.0175, 0.04); label.scale.setScalar(0.85);
     stick.add(label);
-    L.part(stick, V(-0.05, 0, z), V(-0.05 + i * 0.12, 0.12 + i * 0.32, z + 0.08 + i * 0.1), { delay: i * 0.08 });
+    L.part(stick, V(-0.05, 0, z), V(-0.05 + i * 0.12, 0.12 + i * 0.32, z + 0.08 + i * 0.1), { delay: i * 0.08, s: i ? S(4.3, -2.2, 1.0, 0.9, 0.7, 0.4) : S(-3.9, 2.8, 0.8, 0.8, -0.6, 0.5) });
   };
   ram(-0.42, 0); ram(-0.2, 1);
   const ssd = new THREE.Group();
@@ -279,8 +274,7 @@ function buildData(m) { // two SO-DIMM sticks + M.2 SSD
   ssdLabel.position.set(0.12, 0.0165, 0);
   ssd.add(ssdLabel);
   ssd.rotation.y = Math.PI / 2;
-  L.part(ssd, V(0.72, 0, -0.36), V(0.95, 0.24, -0.25), { delay: 0.05 });
-  L.anchor.position.set(0.4, 0.02, -0.32);
+  L.part(ssd, V(0.72, 0, -0.36), V(0.95, 0.24, -0.25), { delay: 0.05, s: S(2.6, -2.9, 1.4, 0.9, 0.4, -0.5) });
   return L;
 }
 
@@ -291,10 +285,10 @@ function buildRealtime(m) { // Wi-Fi card + antenna leads to the hinge
   card.add(mesh(box(0.17, 0.012, 0.17, 0.003), m.silver, 0, 0.011, -0.02));
   card.add(mesh(new THREE.BoxGeometry(0.17, 0.004, 0.03), m.gold, 0, 0.004, 0.12));
   [-0.05, 0.05].forEach(x => card.add(mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 12), m.gold, x, 0.02, -0.1)));
-  L.part(card, V(-0.72, 0, -0.3), V(-0.8, 0.2, -0.3), { re: new THREE.Euler(0.15, 0.4, 0) });
-  L.group.add(cable(V(-0.77, 0.02, -0.41), V(-1.45, 0.05, -1.04), m.black));
-  L.group.add(cable(V(-0.67, 0.02, -0.41), V(1.45, 0.05, -1.04), m.black, 0.006));
-  L.anchor.position.set(-0.72, 0.03, -0.3);
+  L.part(card, V(-0.72, 0, -0.3), V(-0.8, 0.2, -0.3), { re: new THREE.Euler(0.15, 0.4, 0), s: S(-1.9, -2.7, 1.7, 0.8, 0.6, 0.5) });
+  // The antenna leads only make sense while the card sits in the laptop.
+  L.cables = [cable(V(-0.77, 0.02, -0.41), V(-1.45, 0.05, -1.04), m.black), cable(V(-0.67, 0.02, -0.41), V(1.45, 0.05, -1.04), m.black, 0.006)];
+  L.group.add(...L.cables);
   return L;
 }
 
@@ -310,6 +304,7 @@ function backlightTexture() {
 function buildDeck(m) { // top case, keyboard with numpad, trackpad (unlabelled)
   const L = new Layer('deck', V(0, FLOOR + DECK_H / 2 + 0.002, 0), V(0, 1.65, 0.35));
   const top = DECK_H / 2;
+  L.scatter = S(3.4, 1.35, -1.4, 0.75, -0.45, 0.3);
   L.group.add(mesh(box(W, DECK_H, D, 0.035), m.alu, 0, 0, 0));
   const glow = backlightTexture();
   const well = new THREE.MeshBasicMaterial({ map: glow, color: 0x555555, toneMapped: false });
@@ -319,7 +314,7 @@ function buildDeck(m) { // top case, keyboard with numpad, trackpad (unlabelled)
   // Layout in key units: main block is 15u wide, a 0.5u gap, then a 4u numpad.
   const u = 0.152, x0 = -1.49, zTop = -0.93, pitch = 0.152;
   const keys = [];
-  const add = (x, z, w, d = 1, accent = false) => keys.push({ x: x0 + x * u + (w * u) / 2, z: zTop + z * pitch + (d * pitch) / 2, w: w * u - 0.026, d: d * pitch - 0.026, accent, lift: 0.18 + rand() * 0.3, delay: rand() * 0.25 });
+  const add = (x, z, w, d = 1, accent = false) => keys.push({ x: x0 + x * u + (w * u) / 2, z: zTop + z * pitch + (d * pitch) / 2, w: w * u - 0.026, d: d * pitch - 0.026, accent, lift: 0.18 + rand() * 0.3, delay: rand() * 0.25, fly: V((rand() - 0.5) * 7, 0.4 + rand() * 3.4, (rand() - 0.5) * 5), spin: V((rand() - 0.5) * 7, (rand() - 0.5) * 7, (rand() - 0.5) * 7) });
   const row = (z, widths, start = 0, d = 1) => { let x = start; widths.forEach(w => { add(x, z, w, d); x += w; }); };
   row(0, Array(18).fill(19.5 / 18), 0, 0.62);                                   // function row
   row(0.7, [...Array(13).fill(1), 2]);                                          // numbers + backspace
@@ -339,18 +334,20 @@ function buildDeck(m) { // top case, keyboard with numpad, trackpad (unlabelled)
   const instanced = new THREE.InstancedMesh(geometry, m.key, keys.length);
   const dark = new THREE.Color(0x121418), clear = new THREE.Color(0x5b6170);
   keys.forEach((key, i) => instanced.setColorAt(i, key.accent ? clear : dark));
+  instanced.frustumCulled = false; // flying keys leave the geometry's original bounds
   L.group.add(instanced);
   // Large trackpad centred under the main block.
   L.group.add(mesh(box(1.3, 0.006, 0.66, 0.004), m.aluDark, x0 + 7.5 * u, top + 0.002, 0.58));
 
-  const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3();
+  const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), scale = new THREE.Vector3();
   let lastK = -1;
-  L.setKeys = k => {
-    if (Math.abs(k - lastK) < 1e-4) return;
-    lastK = k;
+  L.setKeys = (k, scatter = 0) => {
+    if (Math.abs(k + scatter * 2 - lastK) < 1e-4) return;
+    lastK = k + scatter * 2;
     keys.forEach((key, i) => {
       const t = easeInOut(clamp((k - key.delay) / (1 - key.delay)));
-      pos.set(key.x, top + 0.014 + key.lift * t, key.z); scale.set(key.w, 1, key.d);
+      pos.set(key.x, top + 0.014 + key.lift * t, key.z).addScaledVector(key.fly, scatter);
+      quat.setFromEuler(euler.set(key.spin.x * scatter, key.spin.y * scatter, key.spin.z * scatter)); scale.set(key.w, 1, key.d);
       matrix.compose(pos, quat, scale); instanced.setMatrixAt(i, matrix);
     });
     instanced.instanceMatrix.needsUpdate = true;
@@ -389,7 +386,7 @@ function buildInterface(m) { // lid: 16:10 display panel + back cover
   const skin = mesh(new THREE.PlaneGeometry(W - 0.06, 2.04), new THREE.MeshStandardMaterial({ map: lidTexture(), metalness: 0.55, roughness: 0.5 }), 0, 1.05, -0.0405);
   skin.rotation.y = Math.PI;
   back.add(skin);
-  L.part(back, V(0, 0, 0), V(0, 0, -0.4));
+  L.part(back, V(0, 0, 0), V(0, 0, -0.4), { s: S(-3.3, 1.35, -2.2, -0.25, 2.5, 0.25) });
   const display = new THREE.Group();
   display.add(mesh(box(W - 0.02, 2.08, 0.014, 0.006), m.bezel, 0, 1.05, 0.007));
   const screenTexture = canvasTexture(1024, 640, drawScreen);
@@ -397,9 +394,7 @@ function buildInterface(m) { // lid: 16:10 display panel + back cover
   const lens = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 12), m.chip, 0, 2.05, 0.0145);
   lens.rotation.x = Math.PI / 2;
   display.add(lens);
-  L.part(display, V(0, 0, 0), V(0, 0.04, 0.5));
-  L.anchor.position.set(1.25, 1.55, 0.03);
-  L.anchorPart = display;
+  L.part(display, V(0, 0, 0), V(0, 0.04, 0.5), { s: S(3.7, -1.75, -0.6, -0.35, -0.55, -0.22) });
   return L;
 }
 
@@ -439,21 +434,8 @@ function makeFloor() {
   return floorMesh;
 }
 
-// A CAD-style selection box that frames a component while it is the active layer.
-function selectionBox(layer) {
-  const saved = layer.parts.map(p => p.object.position.clone());
-  layer.apply(1);
-  const bounds = new THREE.Box3().setFromObject(layer.group);
-  layer.parts.forEach((p, i) => p.object.position.copy(saved[i]));
-  const size = bounds.getSize(V()).addScalar(0.08), center = bounds.getCenter(V());
-  const lines = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x, size.y, size.z)), new THREE.LineBasicMaterial({ color: LIME, transparent: true, opacity: 0, toneMapped: false }));
-  lines.position.copy(center);
-  layer.group.add(lines);
-  return lines;
-}
-
 /* ---------- main factory ---------- */
-export async function createCoreScene({ canvas, onFrame, onFail, mobile = false, reducedMotion = false }) {
+export async function createCoreScene({ canvas, onFail, mobile = false, reducedMotion = false }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: false, powerPreference: 'high-performance' });
   const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
   renderer.setPixelRatio(pixelRatio);
@@ -483,13 +465,15 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
 
   const layers = [buildQuality(m), buildInfra(m), buildBackend(m), buildData(m), buildRealtime(m), buildInterface(m)];
   const deck = buildDeck(m);
-  // Selection boxes are measured while each group still has an identity transform (local space).
-  layers.forEach(layer => { layer.outline = selectionBox(layer); });
   [...layers, deck].forEach(layer => {
     layer.group.position.copy(layer.a);
     layer.group.rotation.copy(layer.ra);
     model.add(layer.group);
   });
+  const pieces = [...layers, deck].flatMap(layer => [
+    ...(layer.scatter ? [{ object: layer.group, scatter: layer.scatter, parent: null }] : []),
+    ...layer.parts.filter(p => p.scatter).map(p => ({ object: p.object, scatter: p.scatter, parent: layer.group })),
+  ]);
 
   const stars = makeStars(mobile ? 240 : 520, pixelRatio);
   scene.add(stars);
@@ -497,11 +481,11 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
   floor.position.y = -2.7;
   scene.add(floor);
 
-  const scroll = { hero: 0, anatomy: 0, after: 0, contact: 0 };
+  const scroll = { hero: 0, after: 0, contact: 0 };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  const view = { away: 0, explode: 0, dist: 8, azimuth: 0.6, elevation: 0.3, lookY: 0, turn: 0, intro: reducedMotion ? 1 : 0 };
+  const view = { away: 0, explode: 0, scatter: 0, dist: 10.6, azimuth: 0.62, elevation: 0.3, intro: reducedMotion ? 1 : 0 };
   const rootTarget = new THREE.Vector3();
-  let skip = 0, width = 1, height = 1, isMobile = mobile, activeId = null, running = true, frame = 0, last = performance.now(), time = 0, disposed = false;
+  let skip = 0, width = 1, height = 1, isMobile = mobile, running = true, frame = 0, last = performance.now(), time = 0, disposed = false;
 
   function resize() {
     width = window.innerWidth; height = document.documentElement.clientHeight || window.innerHeight;
@@ -518,34 +502,40 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); dispose(); onFail?.(); });
 
-  const tmp = new THREE.Vector3(), anchors = layers.map(layer => ({ id: layer.id, x: 0, y: 0, visible: false }));
+  const tmp = new THREE.Vector3(), center = V(0, 0.85, -0.25); // laptop centre in model space
 
   function computeTargets() {
-    const a = scroll.anatomy;
-    let explode = Math.max(scroll.hero * 0.12 * (1 - smooth(0.85, 1, a)), easeInOut(smooth(0.02, 0.17, a)) * (1 - smooth(0.9, 0.995, a)));
-    explode *= 1 - scroll.contact;
-    activeId = a > 0.19 && a < 0.9 ? STORY[Math.min(5, Math.floor(((a - 0.19) / 0.71) * 6))] : null;
+    const h = scroll.hero, whole = 1 - scroll.contact;
+    const explode = smooth(0.02, 0.4, h) * whole;
+    const scatter = reducedMotion ? 0 : smooth(0.12, 0.95, h) * whole;
+    const away = smooth(0, 0.6, scroll.after) * whole; // clear the stage before the About text settles
 
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * view.dist;
     const halfW = halfH * camera.aspect;
-    const inAnatomy = smooth(0, 0.08, a);
-    rootTarget.set(
-      lerp(isMobile ? 0 : halfW * 0.4, isMobile ? 0 : halfW * 0.2, inAnatomy),
-      lerp(isMobile ? halfH * 0.42 : -0.05, isMobile ? halfH * 0.18 : -0.1, inAnatomy),
-      0,
-    );
-    const away = scroll.after * (1 - scroll.contact);
-    rootTarget.lerp(tmp.set(isMobile ? 0 : halfW * 0.55, -0.4, -10), away);
+    // The laptop starts beside the headline and drifts to the middle as it comes apart.
+    const centred = smooth(0, 0.6, h);
+    rootTarget.set(isMobile ? 0 : halfW * lerp(0.4, 0, centred), isMobile ? halfH * lerp(0.42, 0, centred) : -0.05, 0);
     rootTarget.lerp(tmp.set(isMobile ? 0 : halfW * 0.5, isMobile ? -halfH * 0.3 : -0.2, isMobile ? -2 : -1.5), scroll.contact);
 
-    let dist = lerp(10.6, 14.5, explode) - (activeId ? 0.6 : 0);
-    if (isMobile) dist *= 1.55;
-    // The laptop turns slowly through the anatomy section so each component is seen from a useful angle.
-    const azimuth = lerp(0.62, -0.42, smooth(0.1, 0.95, a)) + pointer.sx * 0.12;
-    const elevation = lerp(0.3, 0.42, explode) - pointer.sy * 0.05;
-    const activeLayer = layers.find(layer => layer.id === activeId);
-    const lookY = activeLayer ? (activeLayer.e.y + model.position.y + 0.3) * 0.28 * explode : 0;
-    return { explode, dist, azimuth, elevation, lookY, away };
+    const dist = lerp(10.6, 13, explode) * (isMobile ? 1.55 : 1);
+    const azimuth = lerp(0.62, 0.12, smooth(0, 0.9, h) * whole) + pointer.sx * 0.12;
+    const elevation = lerp(0.3, 0.2, scatter) - pointer.sy * 0.05;
+    return { explode, scatter, dist, azimuth, elevation, away };
+  }
+
+  // Moves each component from its place in the laptop towards its own spot around the screen.
+  function scatterPieces(amount) {
+    if (amount <= 0) return;
+    const reach = 1 + view.away * 2.2, sx = isMobile ? 0.42 : 1, sy = isMobile ? 1.5 : 1;
+    pieces.forEach(({ object, scatter: { position, turn, phase }, parent }) => {
+      const drift = Math.sin(time * 0.5 + phase);
+      tmp.set(position.x * sx, position.y * sy + drift * 0.12, position.z).multiplyScalar(reach).add(center);
+      if (parent) tmp.sub(parent.position);
+      object.position.lerp(tmp, amount);
+      object.rotation.x += (turn.x + drift * 0.1) * amount;
+      object.rotation.y += (turn.y + Math.cos(time * 0.4 + phase) * 0.14) * amount;
+      object.rotation.z += turn.z * amount;
+    });
   }
 
   function update(dt) {
@@ -559,36 +549,37 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     view.dist = damp(view.dist, target.dist, 3.2, dt);
     view.azimuth = damp(view.azimuth, target.azimuth, 3, dt);
     view.elevation = damp(view.elevation, target.elevation, 3, dt);
-    view.lookY = damp(view.lookY, target.lookY, 3, dt);
-    view.away = damp(view.away, target.away, 4, dt);
-    const ex = clamp(view.explode + (1 - intro) * 1.3, 0, 1.6);
+    view.scatter = damp(view.scatter, target.scatter, 5, dt);
+    view.away = damp(view.away, target.away, 6, dt);
+    const ex = clamp(view.explode + (1 - intro), 0, 1);
+    const scatter = Math.max(view.scatter, 1 - intro); // on load the parts fly in from their scattered spots
 
     root.position.x = damp(root.position.x, rootTarget.x, 3.2, dt);
     root.position.y = damp(root.position.y, rootTarget.y, 3.2, dt);
     root.position.z = damp(root.position.z, rootTarget.z, 2.6, dt);
-    root.scale.setScalar((isMobile ? 0.78 : 1) * lerp(0.7, 1, intro) * lerp(1, 0.02, smooth(0, 0.85, view.away)));
-    root.visible = view.away < 0.9;
+    root.scale.setScalar((isMobile ? 0.78 : 1) * lerp(0.7, 1, intro) * lerp(1, 0.85, view.away));
+    root.visible = view.away < 0.92;
     const sway = reducedMotion ? 0 : Math.sin(time * 0.3) * 0.08 * (1 - clamp(view.explode * 2));
     core.rotation.y = sway + pointer.sx * 0.1 + (1 - intro) * 0.9;
     core.rotation.x = damp(core.rotation.x, pointer.sy * 0.05, 3, dt);
 
     [...layers, deck].forEach((layer, i) => {
-      const k = easeInOut(clamp(ex * 1.1 - i * 0.02, 0, 1)) + Math.max(0, ex - 1) * 0.6;
-      layer.group.position.lerpVectors(layer.a, layer.e, k);
-      layer.group.rotation.set(lerp(layer.ra.x, layer.re.x, Math.min(k, 1)), 0, 0);
-      layer.apply(Math.min(k, 1));
-      if (layer.setKeys) layer.setKeys(clamp(k * 1.1 - 0.1));
-      layer.focus = damp(layer.focus, activeId === layer.id ? 1 : 0, 6, dt);
-      if (layer.outline) layer.outline.material.opacity = layer.focus * 0.75 * clamp(view.explode * 2);
+      const k = easeInOut(clamp(ex * 1.1 - i * 0.02));
+      layer.group.position.lerpVectors(layer.a, layer.e, k * 0.45);
+      layer.group.rotation.set(lerp(layer.ra.x, layer.re.x, k), 0, 0);
+      layer.apply(k);
+      if (layer.setKeys) layer.setKeys(clamp(k * 1.1 - 0.1), scatter);
+      layer.cables?.forEach(lead => lead.scale.setScalar(Math.max(0.001, 1 - ex * 4)));
       layer.tickers.forEach(fn => fn(time, reducedMotion ? 0 : dt, view.explode));
     });
+    scatterPieces(scatter);
 
     stars.rotation.y = time * 0.008 + pointer.sx * 0.04;
     stars.material.uniforms.uTime.value = time;
     floor.material.uniforms.uOpacity.value = 0.5 * (1 - view.away * 0.7);
     floor.position.x = root.position.x;
 
-    const lookAt = tmp.set(0, view.lookY, 0);
+    const lookAt = tmp.set(0, 0, 0);
     camera.position.set(
       Math.sin(view.azimuth) * Math.cos(view.elevation) * view.dist,
       lookAt.y + Math.sin(view.elevation) * view.dist,
@@ -596,15 +587,6 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     );
     camera.lookAt(lookAt);
     camera.updateMatrixWorld();
-
-    layers.forEach((layer, i) => {
-      layer.anchor.getWorldPosition(tmp);
-      tmp.project(camera);
-      anchors[i].x = (tmp.x * 0.5 + 0.5) * width;
-      anchors[i].y = (-tmp.y * 0.5 + 0.5) * height;
-      anchors[i].visible = tmp.z < 1 && root.visible;
-    });
-    onFrame?.({ anchors, explode: view.explode, active: activeId });
   }
 
   // Lower the pixel ratio when sustained frame times are slow.
@@ -625,7 +607,7 @@ export async function createCoreScene({ canvas, onFrame, onFail, mobile = false,
     adaptQuality(dt);
     update(dt);
     // While the laptop is hidden only the starfield moves, so a third of the frames is enough.
-    if (view.away < 0.9 || (skip = (skip + 1) % 3) === 0) renderer.render(scene, camera);
+    if (root.visible || (skip = (skip + 1) % 3) === 0) renderer.render(scene, camera);
     frame = requestAnimationFrame(loop);
   }
 
